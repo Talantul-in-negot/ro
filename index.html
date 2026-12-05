@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verbul – pregătire pentru test</title>
+<style>
+  :root{
+    --ink:#1f2a5a; --paper:#fbfaf6; --line:#d9e2f2; --red:#e0483e; --blue:#2f6fd6; --green:#2e9a5a;
+    --yellow:#fff3a8; --muted:#6b7394; --card:#ffffff; --ok:#e3f5e9; --bad:#fde6e4;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--paper);
+    background-image:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px);line-height:1.5}
+  header{background:var(--ink);color:#fff;padding:14px 18px}
+  header h1{margin:0;font-size:1.3rem}
+  header p{margin:2px 0 0;opacity:.8;font-size:.9rem}
+  nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;background:#eef2fb;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+  nav button{border:1px solid #c5cfe8;background:#fff;color:var(--ink);padding:8px 12px;border-radius:999px;font-size:.95rem;cursor:pointer}
+  nav button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  main{max-width:960px;margin:0 auto;padding:16px}
+  section{display:none} section.active{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  h2{margin:.2em 0 .5em;font-size:1.25rem}
+  h3{margin:.8em 0 .3em;font-size:1.05rem;color:var(--green)}
+  .hl{background:var(--yellow);padding:0 3px;border-radius:3px}
+  .red{color:var(--red);font-weight:700} .blue{color:var(--blue);font-weight:700} .green{color:var(--green);font-weight:700}
+  .ex{background:#f4f7fd;border-left:4px solid var(--blue);padding:6px 10px;margin:6px 0;border-radius:4px}
+  .warn{background:#fff6e5;border-left:4px solid #f0a500;padding:6px 10px;margin:6px 0;border-radius:4px}
+  table{border-collapse:collapse;width:100%;margin:6px 0;font-size:.95rem}
+  th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+  th{background:#eef2fb}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+  .tense h4{margin:0 0 4px;font-size:1rem}
+  .tense .how{font-size:.85rem;color:var(--muted);margin-bottom:6px}
+  .tense table td:first-child{color:var(--muted);width:70px}
+  .tense input{width:100%;font:inherit;padding:3px 6px;border:1px solid #c5cfe8;border-radius:6px}
+  .tense input.ok{background:var(--ok);border-color:var(--green)}
+  .tense input.bad{background:var(--bad);border-color:var(--red)}
+  .btn{border:none;background:var(--blue);color:#fff;padding:9px 14px;border-radius:8px;font-size:.95rem;cursor:pointer;margin:4px 4px 4px 0}
+  .btn.sec{background:#e7ecf8;color:var(--ink)}
+  .btn.green{background:var(--green);color:#fff}
+  .btn:disabled{opacity:.5;cursor:default}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid #c5cfe8}
+  /* desinențe */
+  .brushes button{border:2px solid transparent;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:.95rem}
+  .brushes button.on{border-color:var(--ink);box-shadow:0 0 0 2px #fff inset}
+  .b-r{background:#f8b4ae} .b-b{background:#a9c6f5} .b-g{background:#a8e0bd} .b-x{background:#eee}
+  .word{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+  .cells{display:flex}
+  .cell{width:38px;height:42px;border:1px solid #9aa6c8;margin-left:-1px;display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:1.1rem;cursor:pointer;user-select:none;background:#fff}
+  .cell.zero{color:#999;font-style:italic;margin-left:8px;border-style:dashed}
+  .cell.c-r{background:#f8b4ae} .cell.c-b{background:#a9c6f5} .cell.c-g{background:#a8e0bd}
+  .cell.wrong{outline:3px solid var(--red);outline-offset:-3px}
+  .verdict{font-weight:700}
+  .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
+  /* quiz */
+  .q{font-size:1.1rem;margin:6px 0 10px}
+  .opts{display:grid;gap:8px}
+  .opt{text-align:left;border:1px solid #c5cfe8;background:#fff;padding:10px 12px;border-radius:10px;font-size:1rem;cursor:pointer;color:var(--ink)}
+  .opt:hover{background:#f4f7fd}
+  .opt.correct{background:var(--ok);border-color:var(--green)}
+  .opt.wrong{background:var(--bad);border-color:var(--red)}
+  .opt.picked{border-color:var(--blue);background:#e9f0fd}
+  .feedback{margin-top:10px;padding:8px 10px;border-radius:8px}
+  .feedback.ok{background:var(--ok)} .feedback.bad{background:var(--bad)}
+  .score{font-weight:700;font-size:1.05rem}
+  .progress{height:8px;background:#e7ecf8;border-radius:99px;overflow:hidden;margin:8px 0}
+  .progress div{height:100%;background:var(--green);width:0}
+  .big{font-size:2rem;font-weight:800}
+  .review li{margin:6px 0}
+  .small{font-size:.85rem;color:var(--muted)}
+  b{font-weight:700}
+  .q b{background:var(--yellow);padding:0 3px;border-radius:3px}
+</style>
+</head>
+<body>
+<header>
+  <h1>📒 Verbul – pregătire pentru test</h1>
+  <p>Moduri și timpuri · verbul „a fi” · desinențe și sufixe · predicatul · subiectul</p>
+</header>
+<nav id="nav">
+  <button data-tab="teorie" class="active">📖 Teorie</button>
+  <button data-tab="afi">🔤 Conjugarea „a fi”</button>
+  <button data-tab="desin">🎨 Desinențe și sufixe</button>
+  <button data-tab="exersez">✏️ Exersează</button>
+  <button data-tab="test">📝 Test</button>
+</nav>
+<main>
+
+<!-- ============ TEORIE ============ -->
+<section id="teorie" class="active">
+  <div class="card">
+    <h2>1. Verbul</h2>
+    <p><span class="hl">Verbul</span> este partea de vorbire care arată <b>acțiunea</b>, <b>starea</b> sau <b>existența</b>.</p>
+    <h3>După capacitatea de a forma singur predicatul</h3>
+    <ul>
+      <li><b>predicative</b>: pot alcătui <i>singure</i> predicatul (predicat verbal). <span class="small">Ex.: Copiii <b>aleargă</b>.</span></li>
+      <li><b>nepredicative</b>: nu pot forma singure predicatul: verbele <b>auxiliare</b> și verbul <b>copulativ</b>.</li>
+    </ul>
+    <h3>Verbele auxiliare</h3>
+    <p>Ajută la formarea unor moduri și timpuri. În limba română sunt <b>trei</b>:</p>
+    <table>
+      <tr><th>Auxiliar</th><th>Ajută la formarea…</th><th>Exemplu</th></tr>
+      <tr><td><b>a avea</b></td><td>perfectul compus; condiționalul-optativ (aș, ai, ar, am, ați, ar); viitorul în trecut (aveam să…)</td><td>Eu <u>am</u> citit o carte.<br>Eu <u>aș</u> citi.</td></tr>
+      <tr><td><b>a vrea</b></td><td>viitorul standard și viitorul anterior (voi, vei, va, vom, veți, vor)</td><td>El <u>va</u> citi o carte.</td></tr>
+      <tr><td><b>a fi</b></td><td>viitorul anterior, conjunctivul perfect, condiționalul-optativ perfect</td><td>Eu voi <u>fi</u> terminat tema.<br>Să <u>fi</u> căzut. · Aș <u>fi</u> vrut.</td></tr>
+    </table>
+    <div class="warn">Atenție! Același verb poate fi auxiliar sau predicativ:<br>
+      Eu <b>am</b> o carte. → <b>predicativ</b> (= posed) &nbsp;|&nbsp; Eu <b>am</b> citit o carte. → <b>auxiliar</b></div>
+  </div>
+
+  <div class="card">
+    <h2>2. Modurile și timpurile verbului</h2>
+    <table>
+      <tr><th>Mod</th><th>Ce arată</th><th>Timpuri / forme</th></tr>
+      <tr><td><b>Indicativ</b></td><td>acțiune reală, sigură</td><td>prezent, imperfect, perfect simplu, mai-mult-ca-perfect, perfect compus, viitor (standard, popular, anterior, în trecut)</td></tr>
+      <tr><td><b>Imperativ</b></td><td>poruncă, rugăminte, sfat (doar pers. a II-a)</td><td>formă afirmativă (Fii!) și negativă (Nu fi!)</td></tr>
+      <tr><td><b>Conjunctiv</b></td><td>acțiune posibilă, realizabilă; marca: <b>„să”</b></td><td>prezent (să cânt), perfect (să fi cântat)</td></tr>
+      <tr><td><b>Condițional-optativ</b></td><td>acțiune care depinde de o condiție sau acțiune dorită</td><td>prezent (aș cânta), perfect (aș fi cântat)</td></tr>
+      <tr><td><b>Infinitiv</b></td><td>numele acțiunii; marca: <b>„a”</b></td><td>a cânta, a fi</td></tr>
+      <tr><td><b>Participiu</b></td><td>formă folosită la timpurile compuse</td><td>cântat, fost</td></tr>
+    </table>
+
+    <h3>Indicativ: cum se formează timpurile</h3>
+    <table>
+      <tr><th>Timp</th><th>Formare</th><th>Exemplu (a cânta)</th></tr>
+      <tr><td>Prezent</td><td>forma simplă</td><td>eu cânt, el cântă</td></tr>
+      <tr><td>Imperfect</td><td>rădăcină + <span class="blue">-a- / -ea-</span> + desinență</td><td>eu cânt<span class="blue">a</span><span class="red">m</span></td></tr>
+      <tr><td>Perfect simplu</td><td>rădăcină + <span class="blue">-a-, -i-, -u-, -î-</span> + desinență</td><td>eu cânt<span class="blue">a</span><span class="red">i</span>, noi cânt<span class="blue">a</span><span class="red">răm</span></td></tr>
+      <tr><td>Mai-mult-ca-perfect</td><td>rădăcină + sufix de perfect simplu + <span class="blue">-se-</span> + desinență</td><td>eu cânt<span class="green">a</span><span class="blue">se</span><span class="red">m</span></td></tr>
+      <tr><td>Perfect compus</td><td>„a avea” (am, ai, a, am, ați, au) + participiu</td><td>am cântat</td></tr>
+      <tr><td>Viitor standard (limbă scrisă)</td><td>„a vrea” (voi, vei, va, vom, veți, vor) + infinitiv</td><td>voi cânta</td></tr>
+      <tr><td>Viitor popular (limbă vorbită)</td><td>„o” + conjunctiv prezent / „a avea” + conjunctiv prezent</td><td>o să cânt, am să cânt</td></tr>
+      <tr><td>Viitor anterior</td><td>„a vrea” + „fi” + participiu</td><td>voi fi cântat</td></tr>
+      <tr><td>Viitor în trecut</td><td>„a avea” la imperfect + conjunctiv prezent</td><td>aveam să cânt</td></tr>
+    </table>
+    <div class="ex"><b>Viitor anterior</b>: acțiunea va fi gata <i>înaintea</i> altei acțiuni viitoare: <i>El va fi citit cartea când voi ajunge acasă.</i><br>
+      <b>Viitor în trecut</b>: acțiunea s-a petrecut în trecut, dar după o altă acțiune trecută: <i>Aveam să plecăm după ce am învățat lecția.</i></div>
+
+    <h3>Imperativ</h3>
+    <ul>
+      <li><b>afirmativ</b>: Cântă! Cântați! · Fii atent! Fiți atenți!</li>
+      <li><b>negativ</b>: la singular <b>nu + infinitiv</b> (fără „a”): Nu cânta! Nu fi! · la plural <b>nu + forma de plural</b>: Nu cântați! Nu fiți!</li>
+    </ul>
+
+    <h3>Conjunctiv</h3>
+    <ul>
+      <li><b>prezent</b>: să + forma verbului: să cânt, să cânți, să cânte…</li>
+      <li><b>perfect</b>: să + <b>fi</b> + participiu (aceeași formă la toate persoanele): să fi cântat</li>
+    </ul>
+    <div class="warn">La începutul enunțurilor orale, conjunctivul la pers. a III-a poate apărea <b>fără „să”</b>: <i>(Să) Tacă cât vrea! (Să) Fie ce-o fi!</i></div>
+
+    <h3>Condițional-optativ</h3>
+    <ul>
+      <li><b>prezent</b>: aș, ai, ar, am, ați, ar + infinitiv: <i>Aș vrea să fiu o frunză.</i></li>
+      <li><b>perfect</b>: aș, ai, ar… + <b>fi</b> + participiu: <i>Aș fi vrut să fiu o frunză.</i></li>
+    </ul>
+    <div class="warn">Forme inverse (limbaj familiar, afectiv): <i>Mânca-l-ar mama de drăgălaș!</i> · <i>Venire-ai când te chem!</i> (se adaugă „-re” când între infinitiv și auxiliar nu e un pronume).<br>
+      Cuvintele <b>mai, cam, tot</b> se intercalează: aș <b>mai</b> cânta · aș <b>mai</b> fi cântat.</div>
+  </div>
+
+  <div class="card">
+    <h2>3. Desinențe și sufixe (pe scurt)</h2>
+    <p>Un verb se poate împărți în:</p>
+    <p class="ex"><b>rădăcină</b> (partea fixă) + <span class="blue">sufix de mod/timp</span> + <span class="red">desinență</span><br>
+      cânt + <span class="blue">a</span> + <span class="red">m</span> = cântam</p>
+    <ul>
+      <li><span class="red">Desinențele</span> sunt sunetele / grupurile de sunete care arată <b>persoana și numărul</b>. Când lipsesc, spunem că avem <b>desinență zero (Ø)</b>.</li>
+      <li><span class="blue">Sufixele de mod/timp</span> sunt sunetele / grupurile de sunete care arată <b>modul și timpul</b>.</li>
+    </ul>
+    <p>Detalii și exerciții de colorat în fila <b>🎨 Desinențe și sufixe</b>.</p>
+  </div>
+
+  <div class="card">
+    <h2>4. Predicatul</h2>
+    <h3>Predicatul verbal</h3>
+    <p>Verbele <b>predicative</b> (la modurile indicativ, imperativ, conjunctiv, condițional-optativ) au funcția sintactică de <span class="hl">predicat verbal</span>.</p>
+    <h3>Predicatul nominal. Verbul copulativ</h3>
+    <p class="ex">Dan <u>este</u> <u>elev</u>. El <u>este</u> <u>inteligent</u>. → <b>verb copulativ „a fi” + nume predicativ = predicat nominal</b></p>
+    <ul>
+      <li><span class="hl">Verbul copulativ</span> este un verb nepredicativ care nu are un înțeles de sine stătător și face legătura între subiect și numele predicativ.</li>
+      <li><span class="hl">Numele predicativ</span> exprimă o caracteristică sau identitatea subiectului. Poate fi exprimat prin <b>substantiv</b> sau <b>adjectiv</b>; poate fi <b>simplu</b> (un termen) sau <b>multiplu</b> (doi sau mai mulți termeni).</li>
+      <li>Adjectivul nume predicativ <b>se acordă în gen și număr</b> cu subiectul: <i>Ploaia era rece. Bunica este slabă și friguroasă.</i></li>
+      <li>Predicatul nominal arată <b>ce este, cum este</b> sau <b>cine este</b> subiectul.</li>
+    </ul>
+    <h3>Cele trei roluri ale verbului „a fi”</h3>
+    <table>
+      <tr><th>Rol</th><th>Exemplu</th><th>Cum îl recunoști</th></tr>
+      <tr><td><b>predicativ</b></td><td>Eu <b>sunt</b> acasă. El <b>este</b> în clasă.</td><td>înseamnă „a se afla”, „a exista” → predicat verbal</td></tr>
+      <tr><td><b>auxiliar</b></td><td>Aș <b>fi</b> stat acasă. Voi <b>fi</b> terminat.</td><td>ajută la formarea unui timp compus</td></tr>
+      <tr><td><b>copulativ</b></td><td>Eu <b>sunt</b> fericit. Mihai <b>este</b> fotbalist.</td><td>e urmat de un nume predicativ (cum? ce? cine?) → predicat nominal</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>5. Subiectul</h2>
+    <p><span class="hl">Subiectul</span> este partea principală de propoziție care arată <b>cine</b> realizează acțiunea exprimată de predicatul verbal sau <b>cui</b> i se atribuie o însușire prin intermediul predicatului nominal. Răspunde la întrebările <b>cine? ce?</b> adresate predicatului.</p>
+    <h3>A. Subiectul exprimat</h3>
+    <ul>
+      <li><b>simplu</b>: un singur termen · <b>multiplu</b>: doi sau mai mulți termeni (<i>Magdalena și Alina udă florile.</i>)</li>
+      <li>se exprimă prin <b>substantiv</b> (Copiii aleargă), <b>pronume</b> (Ei aleargă), <b>numeral</b> (Doi aleargă).</li>
+    </ul>
+    <h3>B. Subiectul neexprimat</h3>
+    <ul>
+      <li><b>subînțeles</b>: a fost exprimat într-o propoziție anterioară; apare la pers. a III-a sg. și pl. <i>Ana a venit. (Ea) A adus flori.</i></li>
+      <li><b>inclus</b>: se deduce din forma verbului, la pers. I și a II-a, sg. și pl. <i>În pauză, alergăm (noi) pe afară.</i></li>
+    </ul>
+    <div class="warn">Enunțurile cu verbe care arată <b>fenomene meteorologice</b> (plouă, ninge, tună, se luminează…) <b>nu au subiect</b>. <i>Azi a nins puțin.</i></div>
+    <h3>Acordul predicatului cu subiectul</h3>
+    <p>Verbul se acordă în <b>persoană și număr</b> cu subiectul. Dacă subiectul este multiplu, verbul se acordă de regulă la <b>plural</b>. La pronume de persoane diferite: <b>pers. I</b> are prioritate față de a II-a și a III-a; <b>pers. a II-a</b> are prioritate față de a III-a.</p>
+    <p class="ex">Eu și tu <b>mergem</b> afară. (pers. I) · Tu și el <b>mergeți</b> la școală. (pers. a II-a)</p>
+  </div>
+
+  <div class="card">
+    <h2>6. Cum analizezi un verb (model de răspuns)</h2>
+    <p class="ex"><b>ar fi certat</b> – verb predicativ, mod condițional-optativ, timp perfect, persoana a III-a, nr. singular, funcție sintactică de predicat verbal.</p>
+    <p class="ex"><b>nu pune</b> – verb predicativ, mod imperativ, pers. a II-a, nr. singular, formă negativă, funcție sintactică de predicat verbal.</p>
+    <p class="ex"><b>era foarte rece</b> – predicat nominal alcătuit din verb copulativ (mod indicativ, timp imperfect, pers. a III-a, nr. sg.) + nume predicativ exprimat prin adjectiv, care se acordă în gen și număr cu subiectul „ploaia” (feminin, singular), grad de comparație superlativ absolut.</p>
+  </div>
+</section>
+
+<!-- ============ A FI ============ -->
+<section id="afi">
+  <div class="card">
+    <h2>Conjugarea verbului „a fi”</h2>
+    <p>Citește tabelele, apoi apasă <b>„Ascunde formele”</b> și încearcă să le scrii singur(ă). Apasă <b>Verifică</b> la fiecare tabel.</p>
+    <div class="row">
+      <button class="btn" id="afiHide">🙈 Ascunde formele (mod exercițiu)</button>
+      <button class="btn sec" id="afiShow">👀 Arată toate formele</button>
+      <span class="small" id="afiScore"></span>
+    </div>
+  </div>
+  <div id="afiTables"></div>
+</section>
+
+<!-- ============ DESINENTE ============ -->
+<section id="desin">
+  <div class="card">
+    <h2>Desinențe și sufixe de mod/timp</h2>
+    <p><span class="red">Desinențele</span> sunt sunetele/grupurile de sunete care indică <b>persoana și numărul</b>. Absența lor se numește <b>desinență zero (Ø)</b>.<br>
+      <span class="blue">Sufixele de mod/timp</span> sunt sunetele/grupurile de sunete care indică <b>modul și timpul</b>.<br>
+      Ce rămâne neschimbat este <b>rădăcina</b> (partea fixă).</p>
+    <p class="ex">el lucr<span class="blue">a</span> → rădăcina <b>lucr-</b> + sufixul de imperfect <span class="blue">-a-</span> + desinență Ø<br>
+      noi lucr<span class="blue">a</span><span class="red">m</span> &nbsp; voi lucr<span class="blue">a</span><span class="red">ți</span> &nbsp; ei lucr<span class="blue">a</span><span class="red">u</span></p>
+
+    <h3>Tabel cu desinențele</h3>
+    <table>
+      <tr><th></th><th>Imperfect<br><span class="small">cânt-a-…</span></th><th>Perfect simplu<br><span class="small">cânt-a-…</span></th><th>Mai-mult-ca-perfect<br><span class="small">cânt-a-se-…</span></th></tr>
+      <tr><td>eu</td><td>cânt<span class="blue">a</span><span class="red">m</span></td><td>cânt<span class="blue">a</span><span class="red">i</span></td><td>cânt<span class="green">a</span><span class="blue">se</span><span class="red">m</span></td></tr>
+      <tr><td>tu</td><td>cânt<span class="blue">a</span><span class="red">i</span></td><td>cânt<span class="blue">a</span><span class="red">și</span></td><td>cânt<span class="green">a</span><span class="blue">se</span><span class="red">și</span></td></tr>
+      <tr><td>el/ea</td><td>cânt<span class="blue">a</span> (Ø)</td><td>cânt<span class="blue">ă</span> (Ø)</td><td>cânt<span class="green">a</span><span class="blue">se</span> (Ø)</td></tr>
+      <tr><td>noi</td><td>cânt<span class="blue">a</span><span class="red">m</span></td><td>cânt<span class="blue">a</span><span class="red">răm</span></td><td>cânt<span class="green">a</span><span class="blue">se</span><span class="red">răm</span></td></tr>
+      <tr><td>voi</td><td>cânt<span class="blue">a</span><span class="red">ți</span></td><td>cânt<span class="blue">a</span><span class="red">răți</span></td><td>cânt<span class="green">a</span><span class="blue">se</span><span class="red">răți</span></td></tr>
+      <tr><td>ei/ele</td><td>cânt<span class="blue">a</span><span class="red">u</span></td><td>cânt<span class="blue">a</span><span class="red">ră</span></td><td>cânt<span class="green">a</span><span class="blue">se</span><span class="red">ră</span></td></tr>
+    </table>
+    <ul class="small">
+      <li>Sufixul de <b>imperfect</b>: <span class="blue">-a-</span> sau <span class="blue">-ea-</span> (cânta, tăcea, citea).</li>
+      <li>Sufixul de <b>perfect simplu</b>: <span class="blue">-a-, -i-, -u-, -î-</span> (cântai, fugii, tăcui, coborâi).</li>
+      <li>La <b>mai-mult-ca-perfect</b> sunt <b>două</b> sufixe: cel de perfect simplu (în manual: <span class="green">verde</span>) + <span class="blue">-se-</span> (în manual: albastru).</li>
+      <li>La <b>prezent</b>: el cânt<span class="red">ă</span>, el merg<span class="red">e</span> → la conjunctiv se schimbă: să cânt<span class="red">e</span>, să meargă. Desinența arată persoana a III-a.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Exercițiu: colorează ca în manual</h2>
+    <div class="row">
+      <label>Set de cuvinte:
+        <select id="desSet">
+          <option value="mmcp">Mai-mult-ca-perfect (ca în manual, pag. 48)</option>
+          <option value="imp">Imperfect</option>
+          <option value="ps">Perfect simplu</option>
+        </select>
+      </label>
+    </div>
+    <p class="small" id="desInstr"></p>
+    <div class="row brushes" id="brushes">
+      <button class="b-r on" data-c="r">🖍️ roșu – desinență</button>
+      <button class="b-b" data-c="b">🖍️ albastru – sufix de timp</button>
+      <button class="b-g" data-c="g" id="brushG">🖍️ verde – sufix de perfect simplu</button>
+      <button class="b-x" data-c="">🧽 gumă</button>
+    </div>
+    <p class="small">Alege o culoare, apoi apasă pe litere. Căsuța <b>Ø</b> de la final se colorează cu roșu doar dacă verbul are <b>desinență zero</b>.</p>
+    <div id="desWords"></div>
+    <div class="row">
+      <button class="btn green" id="desCheck">✔ Verifică</button>
+      <button class="btn sec" id="desSolve">💡 Arată rezolvarea</button>
+      <button class="btn sec" id="desReset">↺ Șterge tot</button>
+      <span class="verdict" id="desVerdict"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXERSEZ ============ -->
+<section id="exersez">
+  <div class="card">
+    <h2>Exersează pe capitole</h2>
+    <div class="row">
+      <label>Capitol:
+        <select id="pBank"></select>
+      </label>
+      <span class="score" id="pScore">0 / 0</span>
+    </div>
+  </div>
+  <div class="card" id="pBox"></div>
+</section>
+
+<!-- ============ TEST ============ -->
+<section id="test">
+  <div class="card" id="tStart">
+    <h2>Test de verificare</h2>
+    <p>20 de întrebări amestecate din toate capitolele. Răspunsurile se văd la final, cu explicații. Nota se calculează cu 1 punct din oficiu.</p>
+    <button class="btn green" id="tGo">▶ Începe testul</button>
+  </div>
+  <div class="card" id="tBox" style="display:none"></div>
+</section>
+
+</main>
+
+<script>
+/* ================= utilitare ================= */
+const $ = s => document.querySelector(s);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (a, n) => shuffle(a).slice(0, n);
+const md = s => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const strip = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ş/g,'s').replace(/ţ/g,'t').toLowerCase().trim().replace(/\s+/g, ' ');
+const norm = s => s.toLowerCase().trim().replace(/\s+/g, ' ').replace(/ş/g,'ș').replace(/ţ/g,'ț').replace(/[!.]/g,'');
+
+/* ================= navigare ================= */
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('active', x === b));
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('active', s.id === b.dataset.tab));
+  window.scrollTo(0, 0);
+});
+
+/* ================= A FI ================= */
+const P6 = ['eu', 'tu', 'el/ea', 'noi', 'voi', 'ei/ele'];
+const AFI = [
+  { id:'ip', mod:'indicativ', timp:'prezent', how:'forma simplă', p:P6,
+    f:[['sunt'],['ești'],['este','e'],['suntem'],['sunteți'],['sunt']] },
+  { id:'ii', mod:'indicativ', timp:'imperfect', how:'er + -a- + desinență', p:P6,
+    f:[['eram'],['erai'],['era'],['eram'],['erați'],['erau']] },
+  { id:'ips', mod:'indicativ', timp:'perfect simplu', how:'formă simplă (variante: fusei / fui)', p:P6,
+    f:[['fusei','fui'],['fuseși','fuși'],['fuse','fu'],['furăm','fuserăm'],['furăți','fuserăți'],['fură','fuseră']] },
+  { id:'im', mod:'indicativ', timp:'mai-mult-ca-perfect', how:'fu + -se- + desinență', p:P6,
+    f:[['fusesem'],['fuseseși'],['fusese'],['fuseserăm'],['fuseserăți'],['fuseseră']] },
+  { id:'ipc', mod:'indicativ', timp:'perfect compus', how:'aux. „a avea” + participiul „fost”', p:P6,
+    f:[['am fost'],['ai fost'],['a fost'],['am fost'],['ați fost'],['au fost']] },
+  { id:'ivs', mod:'indicativ', timp:'viitor standard', how:'aux. „a vrea” + infinitivul „fi”', p:P6,
+    f:[['voi fi'],['vei fi'],['va fi'],['vom fi'],['veți fi'],['vor fi']] },
+  { id:'ivp', mod:'indicativ', timp:'viitor popular', how:'„o” + conjunctiv prezent (sau am/ai/are… să + conj.)', p:P6,
+    f:[['o să fiu','am să fiu'],['o să fii','ai să fii'],['o să fie','are să fie'],['o să fim','avem să fim'],['o să fiți','aveți să fiți'],['o să fie','au să fie']] },
+  { id:'iva', mod:'indicativ', timp:'viitor anterior', how:'aux. „a vrea” + „fi” + participiul „fost”', p:P6,
+    f:[['voi fi fost'],['vei fi fost'],['va fi fost'],['vom fi fost'],['veți fi fost'],['vor fi fost']] },
+  { id:'ivt', mod:'indicativ', timp:'viitor în trecut', how:'„a avea” la imperfect + conjunctiv prezent', p:P6,
+    f:[['aveam să fiu'],['aveai să fii'],['avea să fie'],['aveam să fim'],['aveați să fiți'],['aveau să fie']] },
+  { id:'mia', mod:'imperativ', timp:'afirmativ', how:'doar pers. a II-a', p:['tu','voi'],
+    f:[['fii'],['fiți']] },
+  { id:'min', mod:'imperativ', timp:'negativ', how:'nu + infinitiv (sg.) / nu + forma de plural', p:['tu','voi'],
+    f:[['nu fi'],['nu fiți']] },
+  { id:'cp', mod:'conjunctiv', timp:'prezent', how:'„să” + forma verbului', p:P6,
+    f:[['să fiu'],['să fii'],['să fie'],['să fim'],['să fiți'],['să fie']] },
+  { id:'cpf', mod:'conjunctiv', timp:'perfect', how:'„să” + „fi” + „fost” (la fel la toate persoanele)', p:P6,
+    f:[['să fi fost'],['să fi fost'],['să fi fost'],['să fi fost'],['să fi fost'],['să fi fost']] },
+  { id:'op', mod:'condițional-optativ', timp:'prezent', how:'aș, ai, ar, am, ați, ar + infinitivul „fi”', p:P6,
+    f:[['aș fi'],['ai fi'],['ar fi'],['am fi'],['ați fi'],['ar fi']] },
+  { id:'opf', mod:'condițional-optativ', timp:'perfect', how:'aș, ai, ar… + „fi” + „fost”', p:P6,
+    f:[['aș fi fost'],['ai fi fost'],['ar fi fost'],['am fi fost'],['ați fi fost'],['ar fi fost']] },
+  { id:'inf', mod:'infinitiv', timp:'', how:'marca „a”', p:['—'], f:[['a fi']] },
+  { id:'par', mod:'participiu', timp:'', how:'folosit la timpurile compuse', p:['—'], f:[['fost']] },
+];
+const label = t => t.timp ? `${t.mod} – ${t.timp}` : t.mod;
+
+function renderAfi(hidden) {
+  let html = '', lastMod = '';
+  AFI.forEach(t => {
+    if (t.mod !== lastMod) {
+      if (lastMod) html += '</div></div>';
+      html += `<div class="card"><h2>Modul ${t.mod}</h2><div class="grid">`;
+      lastMod = t.mod;
+    }
+    html += `<div class="tense" data-id="${t.id}"><h4>${t.timp ? t.timp[0].toUpperCase() + t.timp.slice(1) : 'Forma'}</h4><div class="how">${t.how}</div><table>`;
+    t.p.forEach((p, i) => {
+      const shown = t.f[i].join(' / ');
+      html += `<tr><td>${p}</td><td>${hidden ? `<input data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false">` : shown}</td></tr>`;
+    });
+    html += `</table>${hidden ? `<button class="btn" data-check="${t.id}">Verifică</button> <button class="btn sec" data-reveal="${t.id}">Arată</button> <span class="small" data-msg="${t.id}"></span>` : ''}</div>`;
+  });
+  html += '</div></div>';
+  $('#afiTables').innerHTML = html;
+  $('#afiScore').textContent = '';
+}
+$('#afiTables').addEventListener('click', e => {
+  const id = e.target.dataset.check || e.target.dataset.reveal;
+  if (!id) return;
+  const t = AFI.find(x => x.id === id), box = document.querySelector(`.tense[data-id="${id}"]`);
+  const msg = box.querySelector(`[data-msg="${id}"]`);
+  let ok = 0, diac = false;
+  box.querySelectorAll('input').forEach(inp => {
+    const i = +inp.dataset.i, accepted = t.f[i];
+    if (e.target.dataset.reveal) { inp.value = accepted[0]; inp.className = ''; return; }
+    const v = norm(inp.value);
+    if (accepted.some(a => norm(a) === v)) { inp.className = 'ok'; ok++; }
+    else if (v && accepted.some(a => strip(a) === strip(v))) { inp.className = 'ok'; ok++; diac = true; }
+    else inp.className = 'bad';
+  });
+  if (e.target.dataset.check) msg.textContent = `${ok} / ${t.f.length} corecte` + (diac ? ' · atenție la diacritice (ă, â, î, ș, ț)!' : '');
+  else msg.textContent = '';
+});
+$('#afiHide').onclick = () => renderAfi(true);
+$('#afiShow').onclick = () => renderAfi(false);
+renderAfi(false);
+
+/* ================= DESINENTE ================= */
+const DES = {
+  mmcp: { instr: 'Colorează cu roșu desinența, cu albastru sufixul de mai-mult-ca-perfect (-se-) și cu verde sufixul de perfect simplu.', green: true,
+    words: ['COLOR,A:g,SE:b,RĂ:r', 'DESEN,A:g,SE:b,Ø:r', 'MERS,E:g,SE:b,M:r', 'PĂR,U:g,SE:b,ȘI:r', 'PRIV,I:g,SE:b,RĂM:r', 'VÂR,Â:g,SE:b,RĂȚI:r',
+            'FUG,I:g,SE:b,RĂM:r', 'GĂS,I:g,SE:b,ȘI:r', 'LU,A:g,SE:b,RĂȚI:r', 'PLÂNS,E:g,SE:b,Ø:r'] },
+  imp: { instr: 'Colorează cu roșu desinența și cu albastru sufixul de imperfect (-a- / -ea-).', green: false,
+    words: ['CÂNT,A:b,M:r', 'LUCR,A:b,U:r', 'TĂC,EA:b,I:r', 'CIT,EA:b,ȚI:r', 'ALERG,A:b,Ø:r', 'VORB,EA:b,Ø:r', 'ASCULT,A:b,M:r', 'RÂD,EA:b,U:r'] },
+  ps: { instr: 'Colorează cu roșu desinența și cu albastru sufixul de perfect simplu (-a-, -i-, -u-, -î-).', green: false,
+    words: ['CÂNT,A:b,I:r', 'FUG,I:b,ȘI:r', 'LU,A:b,RĂM:r', 'TĂC,U:b,RĂ:r', 'COBOR,Î:b,RĂȚI:r', 'CIT,I:b,I:r', 'ALERG,A:b,RĂ:r', 'VORB,I:b,RĂM:r'] },
+};
+let brush = 'r';
+document.querySelectorAll('#brushes button').forEach(b => b.onclick = () => {
+  brush = b.dataset.c;
+  document.querySelectorAll('#brushes button').forEach(x => x.classList.toggle('on', x === b));
+});
+function parseWord(w) {
+  const cells = []; let zero = '';
+  w.split(',').forEach(seg => {
+    const [txt, c = ''] = seg.split(':');
+    if (txt === 'Ø') { zero = c; return; }
+    Array.from(txt).forEach(ch => cells.push({ ch, exp: c }));
+  });
+  cells.push({ ch: 'Ø', exp: zero, zero: true });
+  return cells;
+}
+function renderDes() {
+  const set = DES[$('#desSet').value];
+  $('#desInstr').textContent = set.instr;
+  $('#brushG').style.display = set.green ? '' : 'none';
+  if (!set.green && brush === 'g') document.querySelector('#brushes [data-c="r"]').click();
+  $('#desWords').innerHTML = set.words.map((w, wi) =>
+    `<div class="word" data-w="${wi}"><div class="cells">${parseWord(w).map(c =>
+      `<div class="cell${c.zero ? ' zero' : ''}" data-exp="${c.exp}" data-c="">${c.ch}</div>`).join('')}</div><span class="verdict"></span></div>`).join('');
+  $('#desVerdict').textContent = '';
+}
+$('#desWords').addEventListener('click', e => {
+  const c = e.target.closest('.cell'); if (!c) return;
+  c.dataset.c = c.dataset.c === brush ? '' : brush;
+  c.className = 'cell' + (c.textContent === 'Ø' ? ' zero' : '') + (c.dataset.c ? ' c-' + c.dataset.c : '');
+});
+$('#desCheck').onclick = () => {
+  let good = 0; const words = document.querySelectorAll('#desWords .word');
+  words.forEach(w => {
+    let ok = true;
+    w.querySelectorAll('.cell').forEach(c => {
+      const bad = c.dataset.c !== c.dataset.exp;
+      c.classList.toggle('wrong', bad); if (bad) ok = false;
+    });
+    const v = w.querySelector('.verdict');
+    v.textContent = ok ? '✔ corect' : '✘ mai încearcă';
+    v.className = 'verdict ' + (ok ? 'ok' : 'bad');
+    if (ok) good++;
+  });
+  $('#desVerdict').textContent = `${good} / ${words.length} cuvinte corecte`;
+};
+$('#desSolve').onclick = () => {
+  document.querySelectorAll('#desWords .cell').forEach(c => {
+    c.dataset.c = c.dataset.exp;
+    c.className = 'cell' + (c.textContent === 'Ø' ? ' zero' : '') + (c.dataset.exp ? ' c-' + c.dataset.exp : '');
+  });
+  document.querySelectorAll('#desWords .verdict').forEach(v => v.textContent = '');
+};
+$('#desReset').onclick = renderDes;
+$('#desSet').onchange = renderDes;
+renderDes();
+
+/* ================= BANCA DE ÎNTREBĂRI ================= */
+const MT = AFI.filter(t => t.mod !== 'infinitiv' && t.mod !== 'participiu').map(label).concat(['infinitiv', 'participiu']);
+const MT_ALL = MT; // etichete mod – timp
+function mcq(q, answer, pool, explain, n = 4) {
+  const others = shuffle(pool.filter(x => x !== answer)).slice(0, n - 1);
+  return { q, answer, options: shuffle([answer, ...others]), explain };
+}
+
+// 1. mod și timp în propoziții
+const SENT = [
+  ['Tu **ai învățat** lecția.', 'indicativ – perfect compus', 'aux. „a avea” (ai) + participiu (învățat)'],
+  ['Mâine **vei culege** fructe.', 'indicativ – viitor standard', 'aux. „a vrea” (vei) + infinitiv (culege)'],
+  ['**Înlocuiește** zahărul cu miere!', 'imperativ – afirmativ', 'poruncă/sfat, pers. a II-a sg.'],
+  ['**Nu pune** sare în prăjitură!', 'imperativ – negativ', 'nu + infinitiv, pers. a II-a sg.'],
+  ['Ei **alergau** în parc.', 'indicativ – imperfect', 'sufixul -a- + desinența -u'],
+  ['Ea **fugi** repede spre casă.', 'indicativ – perfect simplu', 'formă simplă, acțiune trecută și încheiată'],
+  ['Ei **schimbaseră** locurile.', 'indicativ – mai-mult-ca-perfect', 'sufixele -a- + -se- + desinența -ră'],
+  ['**O să culeg** mere din livadă.', 'indicativ – viitor popular', '„o” + conjunctiv prezent'],
+  ['**Am să alerg** mâine.', 'indicativ – viitor popular', 'a avea + conjunctiv prezent'],
+  ['**Voi fi terminat** tema până mâine.', 'indicativ – viitor anterior', 'voi + fi + participiu'],
+  ['**Aveam să plecăm** după ce am învățat lecția.', 'indicativ – viitor în trecut', '„a avea” la imperfect + conjunctiv prezent'],
+  ['Vreau **să intrăm** în clasă.', 'conjunctiv – prezent', 'marca „să” + forma verbului'],
+  ['Ploaia nu a încetat **să cadă**.', 'conjunctiv – prezent', 'marca „să”'],
+  ['Ar trebui **să fi căzut** ploaia.', 'conjunctiv – perfect', 'să + fi + participiu'],
+  ['**Tacă** cât vrea!', 'conjunctiv – prezent', 'la începutul enunțului oral, conjunctivul de pers. a III-a poate apărea fără „să”'],
+  ['**Fie** ce-o fi!', 'conjunctiv – prezent', 'conjunctiv fără „să” la început de enunț'],
+  ['**Aș vrea** să fiu o frunză.', 'condițional-optativ – prezent', 'aș + infinitiv; arată o dorință'],
+  ['**Aș fi vrut** să fiu o frunză.', 'condițional-optativ – perfect', 'aș + fi + participiu'],
+  ['**Mânca-l-ar** mama de drăgălaș!', 'condițional-optativ – prezent', 'formă inversă: infinitiv + pronume + auxiliar'],
+  ['**Venire-ai** când te chem!', 'condițional-optativ – prezent', 'formă inversă cu „-re”'],
+  ['Ei **ar fi certat** copilul.', 'condițional-optativ – perfect', 'ar + fi + participiu'],
+  ['Ei **ar râde** dacă ar vedea.', 'condițional-optativ – prezent', 'ar + infinitiv'],
+  ['Ei **ascultaseră** muzica.', 'indicativ – mai-mult-ca-perfect', 'ascult + a + se + ră'],
+  ['Copiii **cântară** frumos.', 'indicativ – perfect simplu', 'cânt + a + ră'],
+  ['**Fii** atent la oră!', 'imperativ – afirmativ', 'imperativul verbului „a fi”, pers. a II-a sg.'],
+  ['**Nu fiți** triști!', 'imperativ – negativ', 'nu + forma de plural'],
+  ['Ea **fusese** acasă.', 'indicativ – mai-mult-ca-perfect', 'fu + se + Ø'],
+  ['Îmi place **a citi** povești.', 'infinitiv', 'marca „a”'],
+  ['Am o carte **citită** de toată clasa.', 'participiu', 'forma de participiu a verbului „a citi”'],
+  ['Noi **vom merge** la mare.', 'indicativ – viitor standard', 'vom + infinitiv'],
+  ['El **are să meargă** la bunici.', 'indicativ – viitor popular', 'a avea + conjunctiv'],
+  ['Mama **pregătea** cina.', 'indicativ – imperfect', 'sufixul -ea-, acțiune trecută neterminată'],
+];
+const B_SENT = () => SENT.map(([q, a, e]) => mcq('Ce mod și ce timp are verbul îngroșat?<br>' + md(q), a, MT_ALL, e));
+
+// 2. forme ale verbului a fi
+const B_AFIFORM = () => {
+  const out = [];
+  AFI.forEach(t => {
+    const seen = new Set();
+    t.f.forEach(forms => {
+      const f = forms[0]; if (seen.has(f)) return; seen.add(f);
+      out.push(mcq(`Forma <b>„${f}”</b> a verbului „a fi” este la:`, label(t), MT_ALL, `Formare: ${t.how}.`));
+    });
+  });
+  return out;
+};
+
+// 3. rolul lui a fi
+const ROLE = ['verb predicativ', 'verb auxiliar', 'verb copulativ'];
+const ROLES = [
+  ['Eu **sunt** acasă.', 0, '„sunt” = mă aflu → predicativ'],
+  ['El **este** în clasă.', 0, '„este” = se află → predicativ'],
+  ['**Am fost** la bunici.', 0, '„am fost” = am mers / m-am aflat → predicativ'],
+  ['A **fost** odată un împărat.', 0, '„a fost” = a existat → predicativ'],
+  ['Aș **fi** stat acasă.', 1, 'ajută la formarea condiționalului perfect'],
+  ['Voi **fi** terminat tema.', 1, 'ajută la formarea viitorului anterior'],
+  ['Să **fi** căzut ploaia.', 1, 'ajută la formarea conjunctivului perfect'],
+  ['Ar **fi** plecat mai devreme.', 1, 'ajută la formarea condiționalului perfect'],
+  ['Eu **sunt** fericit.', 2, 'urmat de numele predicativ „fericit”'],
+  ['Dan **este** elev.', 2, 'urmat de numele predicativ „elev”'],
+  ['Laboratorul **este** modern.', 2, 'urmat de numele predicativ „modern”'],
+  ['Ea **va fi** medic.', 2, 'urmat de numele predicativ „medic”'],
+  ['Mihai **este** fotbalist.', 2, 'urmat de numele predicativ „fotbalist”'],
+  ['Educația **a fost** importantă.', 2, 'urmat de numele predicativ „importantă”'],
+];
+const B_ROLE = () => ROLES.map(([q, a, e]) => mcq('Ce fel de verb este „a fi” în propoziția:<br>' + md(q), ROLE[a], ROLE, e, 3));
+
+// 4. predicat verbal / nominal
+const PRED = ['predicat verbal', 'predicat nominal'];
+const PREDS = [
+  ['Copiii **aleargă**.', 0, 'verb predicativ'],
+  ['Mihai **este fotbalist**.', 1, 'verb copulativ + nume predicativ (substantiv)'],
+  ['**Era foarte rece**.', 1, 'verb copulativ + nume predicativ (adjectiv)'],
+  ['Ei **vor merge** la școală.', 0, 'verb predicativ la viitor'],
+  ['Bunica **este slabă și friguroasă**.', 1, 'nume predicativ multiplu'],
+  ['Ea **este** în bucătărie.', 0, '„este” = se află → predicativ'],
+  ['Ea **este o ingineră**.', 1, 'verb copulativ + nume predicativ'],
+  ['Dan **este inteligent**.', 1, 'verb copulativ + adjectiv'],
+  ['Noi **am citit** o carte.', 0, 'verb predicativ la perfect compus'],
+  ['**Să fie suportabil**!', 1, 'verb copulativ la conjunctiv + nume predicativ'],
+  ['**Fiți atenți**!', 1, 'verb copulativ la imperativ + nume predicativ'],
+  ['Tu **ai fost** la școală.', 0, '„ai fost” = te-ai aflat → predicativ'],
+];
+const B_PRED = () => PREDS.map(([q, a, e]) => mcq('Ce fel de predicat este cel îngroșat?<br>' + md(q), PRED[a], PRED, e, 2));
+
+// 5. subiectul
+const SUBJ = ['subiect exprimat simplu', 'subiect exprimat multiplu', 'subiect neexprimat inclus', 'subiect neexprimat subînțeles', 'propoziție fără subiect'];
+const SUBJS = [
+  ['Copiii aleargă.', 0, 'un singur termen: „copiii” (substantiv)'],
+  ['Ei aleargă.', 0, 'pronume: „ei”'],
+  ['Doi aleargă.', 0, 'numeral: „doi”'],
+  ['Magdalena și Alina udă florile.', 1, 'doi termeni'],
+  ['Mama, tata și bunicul au venit.', 1, 'trei termeni'],
+  ['În pauză, alergăm pe afară.', 2, '„noi” se deduce din forma verbului (pers. I)'],
+  ['Citesc o carte.', 2, '„eu” se deduce din forma verbului'],
+  ['Mergeți la școală?', 2, '„voi” se deduce din forma verbului'],
+  ['Ana a venit. **A adus** flori.', 3, '„ea” (Ana) a fost exprimat în propoziția anterioară'],
+  ['Copiii au intrat. **Au șters** tabla.', 3, '„ei” a fost exprimat anterior; pers. a III-a'],
+  ['Azi a nins puțin.', 4, 'fenomen meteorologic → nu are subiect'],
+  ['Plouă de dimineață.', 4, 'fenomen meteorologic'],
+];
+const B_SUBJ = () => SUBJS.map(([q, a, e]) => mcq('Ce fel de subiect are (propoziția cu) predicatul?<br>' + md(q), SUBJ[a], SUBJ, e, 4));
+
+// 6. auxiliare, acord, desinențe, teorie
+const B_MISC = () => [
+  mcq('Ce auxiliar se folosește la <b>perfectul compus</b>?', 'a avea', ['a avea', 'a vrea', 'a fi'], 'am, ai, a, am, ați, au + participiu', 3),
+  mcq('Ce auxiliar se folosește la <b>viitorul standard</b>?', 'a vrea', ['a avea', 'a vrea', 'a fi'], 'voi, vei, va, vom, veți, vor + infinitiv', 3),
+  mcq('Ce auxiliare formează <b>viitorul anterior</b> (voi fi terminat)?', 'a vrea + a fi', ['a vrea + a fi', 'a avea + a fi', 'doar a vrea', 'a avea + a vrea'], 'voi (a vrea) + fi (a fi) + participiu'),
+  mcq('Ce auxiliare formează <b>condiționalul-optativ perfect</b> (aș fi vrut)?', 'a avea + a fi', ['a vrea + a fi', 'a avea + a fi', 'doar a avea', 'a avea + a vrea'], 'aș (a avea) + fi (a fi) + participiu'),
+  mcq('Care este marca gramaticală a modului <b>conjunctiv</b>?', '„să”', ['„să”', '„a”', '„o”', '„aș”'], 'Conjunctivul are ca marcă cuvântul „să”.'),
+  mcq('Care este marca modului <b>infinitiv</b>?', '„a”', ['„să”', '„a”', '„o”', '„nu”'], 'a cânta, a fi'),
+  mcq('Eu și tu ____ afară.', 'mergem', ['mergem', 'mergeți', 'merg', 'merge'], 'Persoana I are prioritate → pers. I plural.'),
+  mcq('Tu și el ____ la școală.', 'mergeți', ['mergem', 'mergeți', 'merg', 'merge'], 'Persoana a II-a are prioritate față de a III-a.'),
+  mcq('Ea și sora ei ____ la mare.', 'merg', ['mergem', 'mergeți', 'merg', 'merge'], 'Subiect multiplu de pers. a III-a → pers. a III-a plural.'),
+  mcq('Ce arată <b>desinența</b> unui verb?', 'persoana și numărul', ['persoana și numărul', 'modul și timpul', 'genul', 'cazul'], 'Desinențele indică persoana și numărul.'),
+  mcq('Ce arată <b>sufixul de mod/timp</b>?', 'modul și timpul', ['persoana și numărul', 'modul și timpul', 'genul și numărul', 'rădăcina'], 'Ex.: -a- la imperfect, -se- la mai-mult-ca-perfect.'),
+  mcq('În „cânt<b>ase</b>răm”, ce este „<b>se</b>”?', 'sufixul de mai-mult-ca-perfect', ['sufixul de mai-mult-ca-perfect', 'desinența', 'rădăcina', 'sufixul de imperfect'], 'cânt + a (sufix de perfect simplu) + se (sufix de mmcp) + răm (desinență)'),
+  mcq('Care este desinența în „cântaserăm”?', '-răm', ['-răm', '-se-', '-a-', '-m'], 'Desinența arată persoana I plural.'),
+  mcq('Ce desinență are „el desenase”?', 'desinență zero (Ø)', ['desinență zero (Ø)', '-e', '-se', '-ase'], 'desen + a + se + Ø'),
+  mcq('Care este sufixul de imperfect din „citeați”?', '-ea-', ['-ea-', '-ți', '-a-', '-se-'], 'cit + ea (sufix de imperfect) + ți (desinență)'),
+  mcq('În „lucrau”, ce este „<b>u</b>”?', 'desinența (pers. a III-a pl.)', ['desinența (pers. a III-a pl.)', 'sufixul de imperfect', 'rădăcina', 'sufixul de perfect simplu'], 'lucr + a + u'),
+  mcq('Ce verbe <b>nu pot forma singure</b> predicatul?', 'verbele nepredicative (auxiliare, copulative)', ['verbele nepredicative (auxiliare, copulative)', 'verbele predicative', 'verbele la imperativ', 'verbele la viitor'], 'Verbele nepredicative au nevoie de alt cuvânt pentru a forma predicatul.'),
+  mcq('Ce poate exprima <b>numele predicativ</b>?', 'o caracteristică sau identitatea subiectului', ['o caracteristică sau identitatea subiectului', 'acțiunea subiectului', 'locul acțiunii', 'timpul acțiunii'], 'Dan este elev (identitate). El este inteligent (caracteristică).'),
+  mcq('Cu cine se acordă adjectivul nume predicativ?', 'cu subiectul, în gen și număr', ['cu subiectul, în gen și număr', 'cu verbul, în persoană', 'cu complementul', 'nu se acordă'], 'Ploaia era rece. Copiii sunt veseli.'),
+  mcq('Subiectul neexprimat <b>inclus</b> apare la persoanele:', 'I și a II-a', ['I și a II-a', 'a III-a', 'doar I', 'toate'], 'Se deduce din forma verbului: alergăm (noi), citești (tu).'),
+  mcq('Subiectul neexprimat <b>subînțeles</b> apare la persoana:', 'a III-a', ['I și a II-a', 'a III-a', 'doar I', 'a II-a'], 'A fost exprimat într-o propoziție anterioară.'),
+  mcq('Care formă este de <b>viitor popular</b>?', 'o să cresc', ['o să cresc', 'voi crește', 'voi fi crescut', 'aș crește'], '„o” + conjunctiv prezent'),
+  mcq('Care formă este de <b>viitor în trecut</b>?', 'aveam să ascult', ['aveam să ascult', 'voi asculta', 'am să ascult', 'aș asculta'], '„a avea” la imperfect + conjunctiv'),
+];
+
+const BANKS = [
+  { id: 'sent', name: 'Mod și timp (în propoziții)', make: B_SENT },
+  { id: 'afi', name: 'Formele verbului „a fi”', make: B_AFIFORM },
+  { id: 'role', name: '„A fi”: predicativ, auxiliar sau copulativ?', make: B_ROLE },
+  { id: 'pred', name: 'Predicat verbal sau nominal?', make: B_PRED },
+  { id: 'subj', name: 'Subiectul', make: B_SUBJ },
+  { id: 'misc', name: 'Auxiliare, acord, desinențe și sufixe', make: B_MISC },
+  { id: 'all', name: '🎲 Toate amestecate', make: () => BANKS.filter(b => b.id !== 'all').flatMap(b => b.make()) },
+];
+
+/* ================= EXERSEZ ================= */
+$('#pBank').innerHTML = BANKS.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+let pQueue = [], pOk = 0, pTot = 0;
+function pNext() {
+  if (!pQueue.length) pQueue = shuffle(BANKS.find(b => b.id === $('#pBank').value).make());
+  const q = pQueue.pop();
+  const box = $('#pBox');
+  box.innerHTML = `<div class="q">${q.q}</div><div class="opts">${q.options.map(o => `<button class="opt">${o}</button>`).join('')}</div><div id="pFb"></div>`;
+  box.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    if (box.dataset.done === '1') return;
+    box.dataset.done = '1'; pTot++;
+    const right = b.textContent === q.answer;
+    if (right) pOk++;
+    box.querySelectorAll('.opt').forEach(x => { if (x.textContent === q.answer) x.classList.add('correct'); });
+    if (!right) b.classList.add('wrong');
+    $('#pFb').innerHTML = `<div class="feedback ${right ? 'ok' : 'bad'}">${right ? '✔ Corect!' : '✘ Răspuns corect: <b>' + q.answer + '</b>'}${q.explain ? '<br><span class="small">' + q.explain + '</span>' : ''}</div>
+      <button class="btn" id="pGo">Următoarea ➜</button>`;
+    $('#pGo').onclick = pNext;
+    $('#pScore').textContent = `${pOk} / ${pTot}`;
+  });
+  box.dataset.done = '0';
+}
+$('#pBank').onchange = () => { pQueue = []; pOk = 0; pTot = 0; $('#pScore').textContent = '0 / 0'; pNext(); };
+pNext();
+
+/* ================= TEST ================= */
+let tQs = [], tAns = [], tI = 0;
+$('#tGo').onclick = () => {
+  const per = { sent: 6, afi: 4, role: 3, pred: 2, subj: 2, misc: 3 };
+  tQs = shuffle(Object.entries(per).flatMap(([id, n]) => pick(BANKS.find(b => b.id === id).make(), n)));
+  tAns = new Array(tQs.length).fill(null); tI = 0;
+  $('#tStart').style.display = 'none'; $('#tBox').style.display = '';
+  tShow();
+};
+function tShow() {
+  const q = tQs[tI];
+  $('#tBox').innerHTML = `<div class="small">Întrebarea ${tI + 1} din ${tQs.length}</div>
+    <div class="progress"><div style="width:${100 * tI / tQs.length}%"></div></div>
+    <div class="q">${q.q}</div>
+    <div class="opts">${q.options.map(o => `<button class="opt${tAns[tI] === o ? ' picked' : ''}">${o}</button>`).join('')}</div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn sec" id="tPrev" ${tI === 0 ? 'disabled' : ''}>⬅ Înapoi</button>
+      ${tI < tQs.length - 1 ? `<button class="btn" id="tNext">Înainte ➜</button>` : `<button class="btn green" id="tEnd">✔ Termină testul</button>`}
+    </div>`;
+  document.querySelectorAll('#tBox .opt').forEach(b => b.onclick = () => {
+    tAns[tI] = b.textContent;
+    document.querySelectorAll('#tBox .opt').forEach(x => x.classList.toggle('picked', x === b));
+  });
+  $('#tPrev').onclick = () => { tI--; tShow(); };
+  if ($('#tNext')) $('#tNext').onclick = () => { tI++; tShow(); };
+  if ($('#tEnd')) $('#tEnd').onclick = tEnd;
+}
+function tEnd() {
+  const empty = tAns.filter(a => a === null).length;
+  if (empty && !confirm(`Ai ${empty} întrebări fără răspuns. Termini oricum?`)) return;
+  const ok = tQs.filter((q, i) => tAns[i] === q.answer).length;
+  const nota = Math.round((1 + 9 * ok / tQs.length) * 100) / 100;
+  const msg = nota >= 9.5 ? '🏆 Excelent!' : nota >= 8 ? '👏 Foarte bine!' : nota >= 6 ? '🙂 Bine, mai exersează puțin.' : '💪 Mai citește teoria și reia exercițiile.';
+  $('#tBox').innerHTML = `<h2>Rezultat</h2>
+    <div class="big">${ok} / ${tQs.length} &nbsp;·&nbsp; nota ${nota.toFixed(2)}</div>
+    <p>${msg}</p>
+    <button class="btn green" id="tAgain">↺ Test nou</button>
+    <h3>Corectare</h3>
+    <ol class="review">${tQs.map((q, i) => {
+      const r = tAns[i] === q.answer;
+      return `<li><div>${q.q}</div>
+        <div class="${r ? 'green' : 'red'}">${r ? '✔' : '✘'} Răspunsul tău: ${tAns[i] ?? '—'}</div>
+        ${r ? '' : `<div>Corect: <b>${q.answer}</b></div>`}
+        ${q.explain ? `<div class="small">${q.explain}</div>` : ''}</li>`;
+    }).join('')}</ol>`;
+  $('#tAgain').onclick = $('#tGo').onclick;
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
