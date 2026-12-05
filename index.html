@@ -15,12 +15,17 @@
   header{background:var(--ink);color:#fff;padding:14px 18px}
   header h1{margin:0;font-size:1.3rem}
   header p{margin:2px 0 0;opacity:.8;font-size:.9rem}
-  nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:10px 12px;background:#eef2fb;
-    position:fixed;left:0;right:0;bottom:0;z-index:30;border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.08)}
-  nav button{border:1px solid #c5cfe8;background:#fff;color:var(--ink);padding:8px 12px;border-radius:999px;font-size:.95rem;cursor:pointer}
-  nav button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  nav{display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:0;background:#fff;
+    position:fixed;left:0;right:0;bottom:0;z-index:30;border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.08);
+    padding-bottom:env(safe-area-inset-bottom)}
+  nav button{border:0;background:none;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:2px;padding:9px 2px 8px;min-height:58px;font-size:.68rem;font-weight:600;position:relative;min-width:0}
+  nav button .ic{font-size:1.35rem;line-height:1}
+  nav button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  nav button.active{color:var(--ink)}
+  nav button.active::before{content:'';position:absolute;top:0;left:20%;right:20%;height:3px;border-radius:0 0 4px 4px;background:var(--ink)}
   main{max-width:960px;margin:0 auto;padding:16px;padding-bottom:calc(var(--navh, 60px) + 20px)}
-  @media(max-width:600px){nav{gap:4px;padding:8px 6px}nav button{padding:7px 9px;font-size:.82rem}}
+  @media(min-width:700px){nav button{font-size:.8rem}nav button .ic{font-size:1.2rem}}
 
   /* ===== fundal: obiective turistice din România, cu fade treptat ===== */
   html{background:#cfe8f7}
@@ -145,11 +150,11 @@
   <p>Moduri și timpuri · verbul „a fi” · desinențe și sufixe · predicatul · subiectul</p>
 </header>
 <nav id="nav">
-  <button data-tab="teorie" class="active">📖 Teorie</button>
-  <button data-tab="afi">🔤 Conjugare „a fi”</button>
-  <button data-tab="desin">🎨 Desinențe și sufixe</button>
-  <button data-tab="exersez">✏️ Exersează</button>
-  <button data-tab="test">📝 Test</button>
+  <button data-tab="teorie" class="active"><span class="ic">📖</span><span>Teorie</span></button>
+  <button data-tab="afi"><span class="ic">🔤</span><span>„A fi”</span></button>
+  <button data-tab="desin"><span class="ic">🎨</span><span>Desinențe</span></button>
+  <button data-tab="exersez"><span class="ic">✏️</span><span>Exersează</span></button>
+  <button data-tab="test"><span class="ic">📝</span><span>Test</span></button>
 </nav>
 <main>
 
