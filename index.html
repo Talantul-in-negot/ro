@@ -15,10 +15,24 @@
   header{background:var(--ink);color:#fff;padding:14px 18px}
   header h1{margin:0;font-size:1.3rem}
   header p{margin:2px 0 0;opacity:.8;font-size:.9rem}
-  nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;background:#eef2fb;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+  nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:10px 12px;background:#eef2fb;
+    position:fixed;left:0;right:0;bottom:0;z-index:30;border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.08)}
   nav button{border:1px solid #c5cfe8;background:#fff;color:var(--ink);padding:8px 12px;border-radius:999px;font-size:.95rem;cursor:pointer}
   nav button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
-  main{max-width:960px;margin:0 auto;padding:16px}
+  main{max-width:960px;margin:0 auto;padding:16px;padding-bottom:calc(var(--navh, 60px) + 20px)}
+  @media(max-width:600px){nav{gap:4px;padding:8px 6px}nav button{padding:7px 9px;font-size:.82rem}}
+
+  /* ===== fundal: obiective turistice din România, cu fade treptat ===== */
+  html{background:#cfe8f7}
+  body{background:transparent}
+  #bgScene{position:fixed;inset:0;z-index:-1;overflow:hidden}
+  #bgScene svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 2.5s ease-in-out}
+  #bgScene svg.on{opacity:1}
+  #bgCap{position:fixed;left:14px;bottom:calc(var(--navh) + 10px);z-index:1;font:600 .78rem system-ui,sans-serif;color:#1f2a5a;
+    background:rgba(255,255,255,.78);padding:5px 12px;border-radius:999px;transition:opacity 1s ease-in-out}
+  @media(max-width:600px){#bgCap{left:8px;font-size:.72rem}}
+  header,main{position:relative}
+  .card{backdrop-filter:blur(1px)}
   section{display:none} section.active{display:block}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
   h2{margin:.2em 0 .5em;font-size:1.25rem}
@@ -74,16 +88,62 @@
   .small{font-size:.85rem;color:var(--muted)}
   b{font-weight:700}
   .q b{background:var(--yellow);padding:0 3px;border-radius:3px}
+
+  /* ===== robotelul (asistent) ===== */
+  :root{--navh:60px}
+  .mascot{position:fixed;right:14px;bottom:calc(var(--navh) + 10px);z-index:40;width:70px;height:78px;border:0;background:transparent;
+    padding:0;cursor:pointer;display:grid;place-items:center;filter:drop-shadow(0 6px 6px rgba(20,40,80,.35))}
+  .mascot svg{overflow:visible;animation:bot-float 3.2s ease-in-out infinite}
+  .mascot .head{animation:bot-tilt 7s ease-in-out infinite;transform-origin:32px 40px;transform-box:view-box}
+  .mascot .eye{animation:bot-blink 4.5s infinite;transform-origin:center;transform-box:fill-box}
+  .mascot .tip{animation:bot-glow 1.8s ease-in-out infinite}
+  .mascot .shadow{animation:bot-shadow 3.2s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+  .mascot .m-happy,.mascot .m-worry{display:none}
+  .mascot.worry .m-ok{display:none}.mascot.worry .m-worry{display:inline}.mascot.worry .tip{fill:#ff8a65}
+  .mascot.happy .m-ok{display:none}.mascot.happy .m-happy{display:inline}
+  .mascot.hop svg{animation:bot-hop .55s ease-out,bot-float 3.2s ease-in-out .55s infinite}
+  @keyframes bot-float{0%,100%{transform:translateY(0) rotateY(-8deg)}50%{transform:translateY(-5px) rotateY(8deg)}}
+  @keyframes bot-tilt{0%,70%,100%{transform:rotate(0)}78%{transform:rotate(-7deg)}88%{transform:rotate(5deg)}}
+  @keyframes bot-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+  @keyframes bot-glow{0%,100%{opacity:.55}50%{opacity:1}}
+  @keyframes bot-shadow{0%,100%{transform:scaleX(1);opacity:.35}50%{transform:scaleX(.8);opacity:.2}}
+  @keyframes bot-hop{0%{transform:translateY(0) scale(1,1)}30%{transform:translateY(2px) scale(1.08,.92)}60%{transform:translateY(-10px) scale(.96,1.05)}100%{transform:translateY(0) scale(1,1)}}
+  .helper-pop{position:fixed;right:14px;bottom:calc(var(--navh) + 94px);z-index:41;width:min(380px,calc(100vw - 20px));max-height:min(66vh,560px);
+    display:flex;flex-direction:column;background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:20px;
+    box-shadow:0 14px 36px rgba(0,0,0,.35);overflow:hidden}
+  .helper-pop[hidden]{display:none}
+  .helper-head{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--ink);color:#fff}
+  .helper-face{flex:none;width:46px;height:52px;display:grid;place-items:center}
+  .helper-face svg{width:34px;height:38px}
+  .helper-title{flex:1;line-height:1.25;font-size:.95rem}
+  .helper-title span{display:block;font-size:.75rem;opacity:.85;font-weight:400}
+  .helper-x{border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:50%;width:26px;height:26px;font-size:17px;cursor:pointer}
+  .helper-qs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 0}
+  .askq{border:1px solid #c5cfe8;background:#f4f7fd;color:var(--ink);border-radius:99px;padding:5px 10px;font-size:.8rem;cursor:pointer}
+  .helper-form{display:flex;gap:6px;padding:10px 12px}
+  .helper-form input{flex:1;min-width:0;border:2px solid #c5cfe8;border-radius:99px;padding:7px 12px;font:inherit;font-size:.9rem}
+  .helper-out{overflow:auto;padding:0 12px 8px;flex:1;min-height:0}
+  .helper-q{background:#e9f0fd;border-radius:14px 14px 3px 14px;padding:5px 11px;margin:2px 0 8px auto;width:fit-content;max-width:90%;font-weight:700;font-size:.85rem}
+  .helper-q:empty{display:none}
+  .helper-card{background:#f4f7fd;border-radius:14px;padding:9px 11px;margin:6px 0}
+  .helper-card p{margin:.3em 0 .5em;font-size:.9rem}
+  .helper-note{margin:0;padding:4px 12px 8px;font-size:.72rem;color:var(--muted);text-align:center}
+  .flash-found{animation:found 2s ease-out}
+  @keyframes found{0%,30%{box-shadow:0 0 0 4px #ffd43b,0 0 20px 6px rgba(255,212,59,.7)}100%{box-shadow:none}}
+  @media(prefers-reduced-motion:reduce){.mascot svg,.mascot .head,.mascot .eye,.mascot .tip,.mascot .shadow,.flash-found{animation:none!important}}
+  @media(max-width:600px){.mascot{width:58px;height:64px}.helper-pop{right:6px;left:6px;width:auto;max-height:55vh}}
 </style>
 </head>
 <body>
+<div id="bgScene" aria-hidden="true"></div>
+<div id="bgCap"></div>
 <header>
   <h1>📒 Verbul – pregătire pentru test</h1>
   <p>Moduri și timpuri · verbul „a fi” · desinențe și sufixe · predicatul · subiectul</p>
 </header>
 <nav id="nav">
   <button data-tab="teorie" class="active">📖 Teorie</button>
-  <button data-tab="afi">🔤 Conjugarea „a fi”</button>
+  <button data-tab="afi">🔤 Conjugare „a fi”</button>
   <button data-tab="desin">🎨 Desinențe și sufixe</button>
   <button data-tab="exersez">✏️ Exersează</button>
   <button data-tab="test">📝 Test</button>
@@ -294,7 +354,7 @@
       <button class="b-r on" data-c="r">🖍️ roșu – desinență</button>
       <button class="b-b" data-c="b">🖍️ albastru – sufix de timp</button>
       <button class="b-g" data-c="g" id="brushG">🖍️ verde – sufix de perfect simplu</button>
-      <button class="b-x" data-c="">🧽 gumă</button>
+      <button class="b-x" data-c="">🧽 radieră</button>
     </div>
     <p class="small">Alege o culoare, apoi apasă pe litere. Căsuța <b>Ø</b> de la final se colorează cu roșu doar dacă verbul are <b>desinență zero</b>.</p>
     <div id="desWords"></div>
@@ -343,6 +403,10 @@ const strip = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ş/g,'s')
 const norm = s => s.toLowerCase().trim().replace(/\s+/g, ' ').replace(/ş/g,'ș').replace(/ţ/g,'ț').replace(/[!.]/g,'');
 
 /* ================= navigare ================= */
+function syncNavHeight() { document.documentElement.style.setProperty('--navh', $('#nav').offsetHeight + 'px'); }
+syncNavHeight();
+addEventListener('resize', syncNavHeight);
+new ResizeObserver(syncNavHeight).observe($('#nav'));
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('active', x === b));
   document.querySelectorAll('main section').forEach(s => s.classList.toggle('active', s.id === b.dataset.tab));
@@ -717,6 +781,190 @@ function tEnd() {
   $('#tAgain').onclick = $('#tGo').onclick;
   window.scrollTo(0, 0);
 }
+
+/* ================= ROBOTELUL (asistent) ================= */
+(function () {
+  const ROBOT = '<svg width="46" height="52" viewBox="0 0 64 72"><defs><radialGradient id="abBody" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#6fa8e6"/><stop offset=".55" stop-color="#2f6fb8"/><stop offset="1" stop-color="#173e70"/></radialGradient><radialGradient id="abFace" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d6e2f0"/></radialGradient><radialGradient id="abTip" cx="40%" cy="35%" r="65%"><stop offset="0" stop-color="#fff6c2"/><stop offset="1" stop-color="#f5b400"/></radialGradient><linearGradient id="abShine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><ellipse class="shadow" cx="32" cy="68" rx="17" ry="3.2" fill="#173e70"/><g class="head"><line x1="32" y1="6" x2="32" y2="15" stroke="#2f6fb8" stroke-width="3" stroke-linecap="round"/><circle class="tip" cx="32" cy="6" r="4.2" fill="url(#abTip)"/><rect x="8" y="26" width="5" height="14" rx="2.5" fill="#173e70"/><rect x="51" y="26" width="5" height="14" rx="2.5" fill="#173e70"/><rect x="10" y="14" width="44" height="40" rx="15" fill="url(#abBody)"/><rect x="15" y="21" width="34" height="25" rx="10" fill="url(#abFace)"/><ellipse cx="25" cy="18.5" rx="11" ry="3" fill="url(#abShine)"/><g class="eye"><ellipse cx="25" cy="32" rx="3.4" ry="4.2" fill="#173e70"/><circle cx="26.2" cy="30.6" r="1.2" fill="#fff"/></g><g class="eye"><ellipse cx="39" cy="32" rx="3.4" ry="4.2" fill="#173e70"/><circle cx="40.2" cy="30.6" r="1.2" fill="#fff"/></g><circle class="cheek" cx="20" cy="38" r="2.3" fill="#f7a1a1" opacity=".7"/><circle class="cheek" cx="44" cy="38" r="2.3" fill="#f7a1a1" opacity=".7"/><path class="mouth m-ok" d="M27 39.5 q5 3.5 10 0" stroke="#173e70" stroke-width="2" fill="none" stroke-linecap="round"/><path class="mouth m-happy" d="M26 38.5 q6 6 12 0 z" fill="#173e70"/><path class="mouth m-worry" d="M27 41.5 q5 -3 10 0" stroke="#173e70" stroke-width="2" fill="none" stroke-linecap="round"/></g><rect x="22" y="55" width="20" height="8" rx="4" fill="url(#abBody)"/></svg>';
+
+  const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ş/g,'s').replace(/ţ/g,'t').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const h = (tag, attrs, ...kids) => {
+    const e = document.createElement(tag);
+    for (const k in (attrs || {})) { if (k === 'class') e.className = attrs[k]; else if (k.startsWith('on')) e[k] = attrs[k]; else e.setAttribute(k, attrs[k]); }
+    kids.flat().forEach(c => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c)); });
+    return e;
+  };
+
+  // glosar: termen, tab unde se găsește răspunsul, text de căutat pe pagină pentru a derula/lumina, definiție scurtă
+  const G = [
+    ['verb', 'teorie', 'Verbul', 'Partea de vorbire care arată acțiunea, starea sau existența.'],
+    ['verb predicativ', 'teorie', 'predicative', 'Verb care poate alcătui singur predicatul (predicat verbal).'],
+    ['verb nepredicativ', 'teorie', 'nepredicative', 'Verb care nu poate forma singur predicatul: auxiliarele și verbul copulativ.'],
+    ['verb auxiliar', 'teorie', 'Verbele auxiliare', 'Ajută la formarea unor moduri și timpuri: a avea, a vrea, a fi.'],
+    ['verb copulativ', 'teorie', 'Verbul copulativ', 'Verb nepredicativ care leagă subiectul de numele predicativ, formând predicatul nominal.'],
+    ['mod', 'teorie', 'Modurile și timpurile', 'Forma pe care o ia verbul pentru a arăta felul în care vorbitorul consideră acțiunea: sigură (indicativ) sau posibilă (imperativ, conjunctiv, condițional-optativ).'],
+    ['indicativ', 'teorie', 'Indicativ', 'Arată o acțiune reală, sigură. Este singurul mod cu toate timpurile: prezent, trecut, viitor.'],
+    ['imperativ', 'teorie', 'Modul imperativ', 'Arată acțiuni posibile, asociate cu voința vorbitorului: îndemnuri, ordine, porunci, rugăminți, sfaturi. Există doar la persoana a II-a.'],
+    ['conjunctiv', 'teorie', 'Conjunctiv</h3>', 'Arată o acțiune posibilă, realizabilă. Marca gramaticală este cuvântul „să”.'],
+    ['condițional optativ', 'teorie', 'Condițional-optativ</h3>', 'Arată acțiuni posibile a căror realizare depinde de o condiție sau acțiuni dorite.'],
+    ['infinitiv', 'teorie', 'numele acțiunii', 'Forma care exprimă numele acțiunii; marca este „a” (a cânta, a fi).'],
+    ['participiu', 'teorie', 'timpurile compuse', 'Forma verbului folosită la formarea timpurilor compuse (cântat, fost).'],
+    ['desinență', 'desin', 'Desinențele', 'Sunetele sau grupurile de sunete care indică persoana și numărul verbului. Poate fi și desinență zero (Ø).'],
+    ['sufix', 'desin', 'Sufixele de mod', 'Sunetele sau grupurile de sunete care indică modul și timpul verbului.'],
+    ['predicat verbal', 'teorie', 'Predicatul verbal', 'Funcția sintactică a unui verb predicativ.'],
+    ['predicat nominal', 'teorie', 'Predicatul nominal', 'Alcătuit din verb copulativ + nume predicativ; arată ce este, cum este sau cine este subiectul.'],
+    ['nume predicativ', 'teorie', 'Numele predicativ', 'Exprimă o caracteristică sau identitatea subiectului; poate fi substantiv sau adjectiv, simplu sau multiplu.'],
+    ['subiect', 'teorie', '5. Subiectul', 'Partea principală de propoziție care arată cine realizează acțiunea sau cui i se atribuie o însușire.'],
+    ['subiect inclus', 'teorie', 'inclus', 'Subiect neexprimat care se deduce din forma verbului, la persoana I și a II-a.'],
+    ['subiect subînțeles', 'teorie', 'subînțeles', 'Subiect neexprimat care a fost exprimat într-o propoziție anterioară, la persoana a III-a.'],
+    ['a fi', 'afi', null, '„A fi” poate fi verb predicativ (Sunt acasă.), auxiliar (Aș fi stat.) sau copulativ (Sunt fericit.) — vezi fila „Conjugare a fi”.'],
+    ['viitor anterior', 'afi', null, 'Se formează cu „a vrea” + „fi” + participiu: voi fi terminat.'],
+    ['viitor în trecut', 'afi', null, 'Se formează cu „a avea” la imperfect + conjunctiv prezent: aveam să fiu.'],
+    ['viitor popular', 'afi', null, 'Se formează cu „o” + conjunctiv prezent: o să fiu.'],
+    ['acordul predicatului', 'teorie', 'Acordul predicatului', 'Verbul se acordă în persoană și număr cu subiectul; la subiect multiplu, pers. I are prioritate, apoi a II-a.'],
+  ];
+  const FAQ = [
+    [/teorie|invat|citesc/, 'teorie', 'Deschide fila „📖 Teorie” — acolo sunt toate noțiunile explicate, pe rând.'],
+    [/exersez|antrenez|intreb(ari)?/, 'exersez', 'Mergi la fila „✏️ Exersează” — alegi un capitol și primești întrebări grilă, una câte una.'],
+    [/test|nota|verific/, 'test', 'Fila „📝 Test” îți dă 20 de întrebări amestecate, cu notă la final.'],
+    [/a fi|conjug/, 'afi', 'Fila „🔤 Conjugare a fi” are toate modurile și timpurile lui „a fi”, cu exercițiu de completat.'],
+    [/desinent|sufix/, 'desin', 'Fila „🎨 Desinențe și sufixe” are exercițiul de colorat, ca în manual.'],
+  ];
+
+  function switchTab(tab) { document.querySelector(`#nav [data-tab="${tab}"]`).click(); }
+  function goTo(entry) {
+    switchTab(entry[1]);
+    if (!entry[2]) return;
+    setTimeout(() => {
+      const all = document.querySelectorAll('main section.active *');
+      for (const el of all) {
+        if (el.children.length === 0 && el.textContent.includes(entry[2].replace(/<\/?h3>/g, ''))) {
+          const target = el.closest('h2,h3,.card') || el;
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          target.classList.remove('flash-found'); void target.offsetWidth; target.classList.add('flash-found');
+          break;
+        }
+      }
+    }, 80);
+  }
+
+  const pop = h('div', { class: 'helper-pop', role: 'dialog', 'aria-label': 'Întreabă robotelul', hidden: '' });
+  const head = h('div', { class: 'helper-head' });
+  const face = h('div', { class: 'helper-face' });
+  face.innerHTML = ROBOT;
+  const chips = h('div', { class: 'helper-qs' });
+  const out = h('div', { class: 'helper-out', 'aria-live': 'polite' });
+  const input = h('input', { type: 'text', maxlength: '80', placeholder: 'Scrie o întrebare (ex: ce e un verb copulativ?)' });
+  const form = h('form', { class: 'helper-form' }, input, h('button', { type: 'submit', class: 'btn' }, 'Întreabă'));
+  head.append(face, h('div', { class: 'helper-title' }, h('strong', {}, 'Întreabă robotelul'), h('span', {}, 'Te duc la răspuns în aplicație.')),
+    h('button', { type: 'button', class: 'helper-x', 'aria-label': 'Închide', onclick: () => { pop.hidden = true; } }, '×'));
+  pop.append(head, chips, form, out, h('p', { class: 'helper-note' }, 'Răspunsurile vin din noțiunile aplicației, nu de la o inteligență artificială.'));
+  document.body.append(pop);
+
+  const SUGG = ['Ce este un verb copulativ?', 'Ce este predicatul nominal?', 'Cum fac testul?', 'Ce este subiectul inclus?', 'Formele lui a fi'];
+  chips.append(...SUGG.map(q => h('button', { type: 'button', class: 'askq', onclick: () => ask(q) }, q)));
+
+  function card(def, entry) {
+    return h('div', { class: 'helper-card' }, h('p', {}, def), entry[1] ? h('button', { type: 'button', class: 'btn sec', onclick: () => { goTo(entry); if (innerWidth < 700) pop.hidden = true; } }, '📍 Du-mă la răspuns') : null);
+  }
+  function ask(q) {
+    q = String(q).trim(); if (!q) return;
+    input.value = q;
+    const n = norm(q);
+    const faq = FAQ.find(f => f[0].test(n));
+    const hit = G.filter(g => n.includes(norm(g[0]))).sort((a, b) => b[0].length - a[0].length)[0];
+    const parts = [];
+    if (hit) parts.push(card(hit[3], hit));
+    else if (faq) parts.push(card(faq[2], ['', faq[1]]));
+    if (!parts.length) parts.push(h('div', { class: 'helper-card' }, h('p', {}, 'Nu am găsit exact asta. Încearcă un singur termen, de exemplu „desinență”, „conjunctiv” sau „subiect”.')));
+    pop.classList.add('answered');
+    out.replaceChildren(h('div', { class: 'helper-q' }, q), ...parts);
+    mascot.classList.remove('hop'); void mascot.offsetWidth; mascot.classList.add('hop');
+  }
+  form.onsubmit = e => { e.preventDefault(); ask(input.value); };
+
+  const mascot = h('button', { type: 'button', class: 'mascot', 'aria-label': 'Întreabă robotelul' });
+  mascot.innerHTML = ROBOT.replace(/width="46" height="52"/, 'width="60" height="68"');
+  mascot.onclick = () => { pop.hidden = !pop.hidden; if (!pop.hidden) setTimeout(() => input.focus(), 50); };
+  document.body.append(mascot);
+
+  window.ROBOTEL = { react: mood => { mascot.classList.remove('happy', 'worry'); if (mood) mascot.classList.add(mood); mascot.classList.remove('hop'); void mascot.offsetWidth; mascot.classList.add('hop'); setTimeout(() => mascot.classList.remove('happy', 'worry'), 2200); } };
+})();
+
+/* ================= FUNDAL: obiective turistice din România ================= */
+(function () {
+  const sky = (i, top, bot) => `<linearGradient id="sky${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient>`;
+  const SCENES = [
+    { cap: 'Castelul Bran', svg: `<defs>${sky(0,'#a7d8f0','#eaf6e4')}</defs><rect width="1600" height="900" fill="url(#sky0)"/>
+      <path d="M0 620 Q400 520 900 600 T1600 580V900H0Z" fill="#2f6b3a"/><path d="M0 700 Q500 640 1000 690T1600 670V900H0Z" fill="#1f4e28"/>
+      <path d="M560 560 L760 380 L960 560Z" fill="#5a6b5f"/>
+      <g fill="#e9e4d6"><rect x="640" y="430" width="230" height="150" rx="4"/><rect x="600" y="470" width="60" height="150" rx="4"/><rect x="890" y="450" width="55" height="170" rx="4"/></g>
+      <g fill="#8a3b2e"><polygon points="595,470 630,420 665,470"/><polygon points="885,450 917,400 950,450"/><polygon points="640,430 755,350 870,430"/></g>
+      <g fill="#4a4a4a"><rect x="620" y="520" width="24" height="60"/><rect x="760" y="520" width="24" height="60"/></g>` },
+    { cap: 'Castelul Peleș', svg: `<defs>${sky(1,'#bfe3f7','#f3efe0')}</defs><rect width="1600" height="900" fill="url(#sky1)"/>
+      <path d="M0 540 L250 400 500 560 800 380 1100 560 1350 420 1600 540V900H0Z" fill="#6d7f8f" opacity=".55"/>
+      <path d="M0 700 Q500 630 1000 680T1600 660V900H0Z" fill="#2e5e36"/>
+      <g fill="#efe6d2"><rect x="560" y="480" width="480" height="190" rx="3"/><rect x="620" y="400" width="90" height="270"/><rect x="900" y="420" width="80" height="250"/></g>
+      <g fill="#2a2a2a"><polygon points="600,400 665,330 730,400"/><polygon points="880,420 940,360 1000,420"/><path d="M560 480 L800 410 1040 480Z"/></g>
+      <g fill="#7a3b2e"><rect x="630" y="540" width="40" height="80"/><rect x="900" y="550" width="40" height="70"/></g>` },
+    { cap: 'Transfăgărășanul', svg: `<defs>${sky(2,'#8ec9ef','#dff3d9')}</defs><rect width="1600" height="900" fill="url(#sky2)"/>
+      <path d="M0 500 L400 180 800 460 1200 160 1600 480V900H0Z" fill="#5c7a63"/>
+      <path d="M0 560 L400 260 800 520 1200 240 1600 540V900H0Z" fill="#3f6349" opacity=".8"/>
+      <path d="M150 900 Q400 480 650 520 T1100 420 Q1300 380 1450 460" stroke="#9aa3ab" stroke-width="42" fill="none" stroke-linecap="round"/>
+      <path d="M150 900 Q400 480 650 520 T1100 420 Q1300 380 1450 460" stroke="#fff" stroke-width="5" fill="none" stroke-dasharray="26 22" opacity=".8"/>
+      <circle cx="1480" cy="150" r="60" fill="#fff" opacity=".9"/><circle cx="300" cy="120" r="40" fill="#fff" opacity=".8"/>` },
+    { cap: 'Palatul Parlamentului', svg: `<defs>${sky(3,'#a9d7f2','#fdf6df')}</defs><rect width="1600" height="900" fill="url(#sky3)"/>
+      <path d="M0 760 H1600V900H0Z" fill="#dcd3bd"/><path d="M0 760 Q800 720 1600 760V800H0Z" fill="#c9bfa4"/>
+      <rect x="380" y="430" width="840" height="330" fill="#e7e1cf"/><rect x="330" y="760" width="940" height="26" fill="#b7ac8f"/>
+      <g fill="#cfc6ab"><rect x="420" y="470" width="50" height="290"/><rect x="520" y="470" width="50" height="290"/><rect x="620" y="470" width="50" height="290"/><rect x="730" y="470" width="50" height="290"/><rect x="830" y="470" width="50" height="290"/><rect x="930" y="470" width="50" height="290"/><rect x="1030" y="470" width="50" height="290"/><rect x="1130" y="470" width="50" height="290"/></g>
+      <rect x="380" y="400" width="840" height="36" fill="#d6cbac"/><rect x="700" y="340" width="200" height="90" fill="#e7e1cf"/>` },
+    { cap: 'Cetatea Sighișoara', svg: `<defs>${sky(4,'#bfe4f6','#ffe9c7')}</defs><rect width="1600" height="900" fill="url(#sky4)"/>
+      <path d="M0 640 Q450 560 900 620T1600 600V900H0Z" fill="#3c6b3f"/>
+      <g><rect x="300" y="520" width="140" height="150" fill="#e8a33d"/><polygon points="290,520 370,460 450,520" fill="#a33b2e"/>
+      <rect x="470" y="540" width="140" height="130" fill="#d96a4e"/><polygon points="460,540 540,485 620,540" fill="#7a2e2e"/>
+      <rect x="640" y="510" width="150" height="160" fill="#f0c04f"/><polygon points="630,510 715,445 800,510" fill="#8a3b2e"/></g>
+      <rect x="860" y="400" width="110" height="270" fill="#8a7a63"/><polygon points="850,400 915,310 980,400" fill="#5a3c2a"/>
+      <circle cx="915" cy="470" r="22" fill="#fff6d8" stroke="#5a3c2a" stroke-width="4"/>` },
+    { cap: 'Mănăstirea Voroneț', svg: `<defs>${sky(5,'#bfe0f2','#eaf4e0')}</defs><rect width="1600" height="900" fill="url(#sky5)"/>
+      <path d="M0 560 Q500 460 1000 540T1600 500V900H0Z" fill="#4c7a4e"/><path d="M0 680 Q500 630 1000 670T1600 650V900H0Z" fill="#305a38"/>
+      <rect x="560" y="470" width="420" height="210" fill="#2e6ea8"/><rect x="560" y="470" width="420" height="80" fill="#f3e6c9"/>
+      <g fill="#f3e6c9"><rect x="610" y="560" width="50" height="90"/><rect x="700" y="560" width="50" height="120"/><rect x="800" y="560" width="50" height="120"/><rect x="890" y="560" width="50" height="90"/></g>
+      <polygon points="540,470 770,370 1000,470" fill="#8a4b2e"/><rect x="745" y="300" width="50" height="80" fill="#8a4b2e"/>
+      <polygon points="740,300 770,255 800,300" fill="#5a3320"/><circle cx="770" cy="250" r="8" fill="#d4af37"/>` },
+    { cap: 'Salina Turda', svg: `<defs><radialGradient id="cave6" cx="50%" cy="20%" r="85%"><stop offset="0" stop-color="#3a3f55"/><stop offset="1" stop-color="#0d0f1a"/></radialGradient>
+      <radialGradient id="glow6" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>
+      <rect width="1600" height="900" fill="url(#cave6)"/>
+      <path d="M0 260 Q800 40 1600 260V0H0Z" fill="#20243a"/>
+      <ellipse cx="800" cy="650" rx="560" ry="130" fill="url(#glow6)" opacity=".8"/>
+      <g fill="#3f4766" opacity=".8"><ellipse cx="800" cy="680" rx="260" ry="60"/><ellipse cx="800" cy="680" rx="170" ry="38"/></g>
+      <line x1="800" y1="300" x2="800" y2="620" stroke="#5b6480" stroke-width="10"/>
+      <circle cx="800" cy="300" r="90" fill="none" stroke="#8a93b0" stroke-width="14"/>
+      <g fill="#e9c56b"><circle cx="300" cy="150" r="4"/><circle cx="500" cy="90" r="4"/><circle cx="1100" cy="120" r="4"/><circle cx="1300" cy="180" r="4"/><circle cx="900" cy="80" r="4"/></g>` },
+    { cap: 'Delta Dunării', svg: `<defs>${sky(7,'#ffd9a0','#9fd7ea')}</defs><rect width="1600" height="900" fill="url(#sky7)"/>
+      <circle cx="1250" cy="230" r="90" fill="#ffe29a"/>
+      <path d="M0 560 Q400 520 800 560T1600 540V900H0Z" fill="#2e6fa0"/><path d="M0 700 Q400 660 800 700T1600 680V900H0Z" fill="#1f5580"/>
+      <g fill="#3f7d3f"><path d="M150 560 Q160 440 180 560Z"/><path d="M210 560 Q225 430 240 560Z"/><path d="M270 560 Q285 450 300 560Z"/>
+      <path d="M1320 540 Q1335 420 1350 540Z"/><path d="M1380 540 Q1395 440 1410 540Z"/></g>
+      <path d="M700 480 q40 -40 80 0 q-10 30 -40 30 q-30 0 -40 -30Z" fill="#fff"/><circle cx="790" cy="470" r="9" fill="#fff"/>` },
+    { cap: 'Marea Neagră – Mamaia', svg: `<defs>${sky(8,'#bdeaff','#fff3c9')}</defs><rect width="1600" height="900" fill="url(#sky8)"/>
+      <circle cx="260" cy="190" r="80" fill="#ffe27a"/>
+      <path d="M0 560 Q400 520 800 560T1600 540V900H0Z" fill="#2fa7c9"/><path d="M0 640 Q400 600 800 640T1600 620V900H0Z" fill="#f2dcad"/>
+      <path d="M0 540 Q200 500 400 540T800 540T1200 540T1600 540" stroke="#fff" stroke-width="6" fill="none" opacity=".8"/>
+      <g><polygon points="1150,700 1150,560 1290,650" fill="#e85b4e"/><line x1="1150" y1="560" x2="1150" y2="760" stroke="#6b4a2e" stroke-width="8"/></g>
+      <rect x="1050" y="730" width="60" height="30" rx="6" fill="#f2efe6"/><rect x="1180" y="740" width="60" height="22" rx="6" fill="#f2efe6"/>` },
+    { cap: 'Cheile Bicazului', svg: `<defs>${sky(9,'#a6d3ee','#e4efd7')}</defs><rect width="1600" height="900" fill="url(#sky9)"/>
+      <polygon points="0,900 0,300 260,520 420,180 620,560 760,260 900,900" fill="#6b6457"/>
+      <polygon points="1600,900 1600,320 1340,540 1180,200 980,560 860,280 760,900" fill="#817a68"/>
+      <path d="M700 900 Q800 650 900 900Z" fill="#3f7db0"/>
+      <path d="M0 860 Q800 800 1600 860V900H0Z" fill="#3c6b3f"/>` },
+  ];
+  const el = document.getElementById('bgScene'), cap = document.getElementById('bgCap');
+  SCENES.forEach(s => { const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 1600 900'); svg.setAttribute('preserveAspectRatio', 'xMidYMid slice'); svg.innerHTML = s.svg; el.append(svg); });
+  const svgs = [...el.children];
+  let i = 0;
+  function show(n) { svgs.forEach((s, j) => s.classList.toggle('on', j === n)); cap.style.opacity = 0; setTimeout(() => { cap.textContent = SCENES[n].cap; cap.style.opacity = 1; }, 250); }
+  show(0);
+  setInterval(() => { i = (i + 1) % SCENES.length; show(i); }, 15000);
+})();
 </script>
 </body>
 </html>
