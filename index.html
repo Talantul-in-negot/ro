@@ -67,10 +67,12 @@
   .brushes button.on{border-color:var(--ink);box-shadow:0 0 0 2px #fff inset}
   .b-r{background:#f8b4ae} .b-b{background:#a9c6f5} .b-g{background:#a8e0bd} .b-x{background:#eee}
   .word{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
-  .cells{display:flex}
+  .cells{display:flex;flex-wrap:wrap;row-gap:2px}
   .cell{width:38px;height:42px;border:1px solid #9aa6c8;margin-left:-1px;display:flex;align-items:center;justify-content:center;
-    font-weight:700;font-size:1.1rem;cursor:pointer;user-select:none;background:#fff}
+    font-weight:700;font-size:1.1rem;cursor:pointer;user-select:none;background:#fff;flex:none}
   .cell.zero{color:#999;font-style:italic;margin-left:8px;border-style:dashed}
+  @media(max-width:600px){.cell{width:28px;height:32px;font-size:.85rem}.cell.zero{margin-left:6px}}
+  @media(max-width:380px){.cell{width:23px;height:27px;font-size:.72rem}}
   .cell.c-r{background:#f8b4ae} .cell.c-b{background:#a9c6f5} .cell.c-g{background:#a8e0bd}
   .cell.wrong{outline:3px solid var(--red);outline-offset:-3px}
   .verdict{font-weight:700}
