@@ -463,7 +463,7 @@
 <section id="test">
   <div class="card" id="tStart">
     <h2>Test de verificare</h2>
-    <p>20 de întrebări amestecate din toate capitolele. Răspunsurile se văd la final, cu explicații. Nota se calculează cu 1 punct din oficiu.</p>
+    <p>28 de întrebări amestecate din toate capitolele. Răspunsurile se văd la final, cu explicații. Nota se calculează cu 1 punct din oficiu.</p>
     <button class="btn green" id="tGo">▶ Începe testul</button>
   </div>
   <div class="card" id="tBox" style="display:none"></div>
@@ -776,6 +776,62 @@ const B_MISC = () => [
   mcq('Care formă este de <b>viitor în trecut</b>?', 'aveam să ascult', ['aveam să ascult', 'voi asculta', 'am să ascult', 'aș asculta'], '„a avea” la imperfect + conjunctiv'),
 ];
 
+// 7. gradele de comparație ale adjectivului
+const GRAD_LABELS = ['pozitiv', 'comparativ de egalitate', 'comparativ de superioritate', 'comparativ de inferioritate',
+  'superlativ relativ de superioritate', 'superlativ relativ de inferioritate', 'superlativ absolut de superioritate',
+  'superlativ absolut de inferioritate', 'fără grad de comparație'];
+const GRAD_SENT = [
+  ['Copilul este **curajos**.', 'pozitiv', 'forma din dicționar, fără comparație'],
+  ['Copilul este **la fel de curajos** ca fratele lui.', 'comparativ de egalitate', '„la fel de” + adjectiv'],
+  ['Copilul este **tot atât de curajos** ca el.', 'comparativ de egalitate', '„tot atât de” = comparativ de egalitate'],
+  ['Cei doi copii sunt **deopotrivă de curajoși**.', 'comparativ de egalitate', '„deopotrivă de” = comparativ de egalitate'],
+  ['Copilul este **mai curajos** decât fratele lui.', 'comparativ de superioritate', '„mai” + adjectiv'],
+  ['Cartea este **mai largă** decât cealaltă.', 'comparativ de superioritate', '„mai” + adjectiv'],
+  ['Copilul este **mai puțin curajos** decât fratele lui.', 'comparativ de inferioritate', '„mai puțin” + adjectiv'],
+  ['El este **mai puțin atrăgător** decât prietenul lui.', 'comparativ de inferioritate', '„mai puțin” + adjectiv'],
+  ['Este **cel mai curajos** copil dintre toți.', 'superlativ relativ de superioritate', '„cel mai” + dintre toți'],
+  ['Mi-ai dat **cea mai bună** veste din acest an.', 'superlativ relativ de superioritate', '„cea mai” + dintre toate'],
+  ['I-am oferit mamei **cele mai frumoase** flori.', 'superlativ relativ de superioritate', '„cele mai” + dintre toate'],
+  ['Este **cel mai puțin curajos** copil dintre ei.', 'superlativ relativ de inferioritate', '„cel mai puțin” + dintre ei'],
+  ['Nu a rezolvat **cel mai puțin greu** exercițiu din culegere.', 'superlativ relativ de inferioritate', '„cel mai puțin”'],
+  ['George este **cel mai puțin fricos** dintre ei.', 'superlativ relativ de inferioritate', '„cel mai puțin” + dintre ei'],
+  ['Copilul este **foarte curajos**.', 'superlativ absolut de superioritate', '„foarte” + adjectiv (și tare, prea)'],
+  ['Sunt **foarte generoși**.', 'superlativ absolut de superioritate', '„foarte” + adjectiv'],
+  ['Copilul este **foarte puțin curajos**.', 'superlativ absolut de inferioritate', '„foarte puțin” + adjectiv'],
+  ['Laptele este un aliment **superior**.', 'fără grad de comparație', 'adjectiv la origine (în latină) comparativ/superlativ'],
+  ['Este un răspuns **complet**.', 'fără grad de comparație', 'însușirea exprimată nu poate fi modificată'],
+  ['Este o plantă **acvatică**.', 'fără grad de comparație', 'sensul cuvântului nu permite comparația'],
+];
+const B_GRAD = () => GRAD_SENT.map(([q, a, e]) => mcq('Ce grad de comparație are adjectivul îngroșat?<br>' + md(q), a, GRAD_LABELS, e));
+
+// 8. complementul și circumstanțialul
+const COMPL_LABELS = ['complement direct', 'complement indirect', 'complement prepozițional', 'circumstanțial de timp', 'circumstanțial de loc', 'circumstanțial de mod'];
+const COMPL_SENT = [
+  ['Anca o strigă **pe Matei**.', 'complement direct', 'răspunde la întrebarea pe cine?'],
+  ['Maria face **un desen**.', 'complement direct', 'răspunde la întrebarea ce?'],
+  ['Dinu îi dă **Alinei** un semn.', 'complement indirect', 'răspunde la întrebarea cui?'],
+  ['Luiza fuge **după el**.', 'complement prepozițional', 'răspunde la întrebarea după cine?'],
+  ['**În pauză** alergăm pe hol.', 'circumstanțial de timp', 'răspunde la întrebarea când?'],
+  ['În pauză alergăm **cu viteză** pe hol.', 'circumstanțial de mod', 'răspunde la întrebarea cum?'],
+  ['În pauză alergăm cu viteză **pe hol**.', 'circumstanțial de loc', 'răspunde la întrebarea unde?'],
+  ['**Dimineața**, Maria îi oferă colegei o carte în clasă.', 'circumstanțial de timp', 'răspunde la întrebarea când oferă?'],
+  ['Dimineața, Maria îi oferă **colegei** o carte în clasă.', 'complement indirect', 'răspunde la întrebarea cui oferă?'],
+  ['Dimineața, Maria îi oferă colegei **o carte** în clasă.', 'complement direct', 'răspunde la întrebarea ce oferă?'],
+  ['Dimineața, Maria îi oferă colegei o carte **în clasă**.', 'circumstanțial de loc', 'răspunde la întrebarea unde oferă?'],
+];
+const B_COMPL = () => COMPL_SENT.map(([q, a, e]) => mcq('Ce parte de propoziție este cea îngroșată?<br>' + md(q), a, COMPL_LABELS, e));
+
+// 9. prepoziția și posibilitățile combinatorii ale verbului
+const B_COMBIN = () => [
+  mcq('Ce parte de vorbire leagă un atribut, un complement sau un circumstanțial de cuvântul determinat?', 'prepoziția', ['prepoziția', 'conjuncția', 'adverbul', 'pronumele'], 'Prepoziția este neflexibilă.'),
+  mcq('Ce fel de prepoziții sunt „cu, de, în, între, pe, la, lângă”?', 'simple', ['simple', 'compuse', 'personale', 'relative'], 'Prepoziții alcătuite dintr-un singur cuvânt.'),
+  mcq('Ce fel de prepoziții sunt „de lângă, de la, dinspre, înspre”?', 'compuse', ['simple', 'compuse', 'personale', 'relative'], 'Prepoziții alcătuite din mai multe cuvinte.'),
+  mcq('Ce funcție sintactică proprie are prepoziția?', 'nu are funcție sintactică proprie', ['nu are funcție sintactică proprie', 'este întotdeauna complement', 'este întotdeauna atribut', 'este întotdeauna subiect'], 'Se analizează împreună cu partea de vorbire înaintea căreia se află.'),
+  mcq('Prin ce se pot exprima complementul și circumstanțialul?', 'substantiv sau pronume', ['substantiv sau pronume', 'doar verb', 'doar adjectiv', 'doar adverb'], 'Pot fi exprimate prin substantiv sau prin pronume.'),
+  mcq('Cu ce se poate combina, în calitate de centru, verbul la mod personal?', 'subiectul, numele predicativ, complementul, circumstanțialul', ['subiectul, numele predicativ, complementul, circumstanțialul', 'doar subiectul', 'doar complementul', 'doar circumstanțialul'], 'Verbul la mod personal ocupă poziția de centru al unui grup de cuvinte.'),
+  mcq('Care sunt modurile personale ale verbului?', 'indicativ, conjunctiv, condițional-optativ, imperativ', ['indicativ, conjunctiv, condițional-optativ, imperativ', 'doar indicativul', 'infinitiv și participiu', 'doar imperativul'], 'Modurile personale au forme de persoană și număr; infinitivul și participiul sunt moduri nepersonale.'),
+];
+
 const BANKS = [
   { id: 'sent', name: 'Mod și timp (în propoziții)', make: B_SENT },
   { id: 'afi', name: 'Formele verbului „a fi”', make: B_AFIFORM },
@@ -783,6 +839,9 @@ const BANKS = [
   { id: 'pred', name: 'Predicat verbal sau nominal?', make: B_PRED },
   { id: 'subj', name: 'Subiectul', make: B_SUBJ },
   { id: 'misc', name: 'Auxiliare, acord, desinențe și sufixe', make: B_MISC },
+  { id: 'grad', name: 'Gradele de comparație ale adjectivului', make: B_GRAD },
+  { id: 'compl', name: 'Complementul și circumstanțialul', make: B_COMPL },
+  { id: 'combin', name: 'Prepoziția și posibilitățile combinatorii ale verbului', make: B_COMBIN },
   { id: 'all', name: '🎲 Toate amestecate', make: () => BANKS.filter(b => b.id !== 'all').flatMap(b => b.make()) },
 ];
 
@@ -814,7 +873,7 @@ pNext();
 /* ================= TEST ================= */
 let tQs = [], tAns = [], tI = 0;
 $('#tGo').onclick = () => {
-  const per = { sent: 6, afi: 4, role: 3, pred: 2, subj: 2, misc: 3 };
+  const per = { sent: 6, afi: 4, role: 3, pred: 2, subj: 2, misc: 3, grad: 3, compl: 3, combin: 2 };
   tQs = shuffle(Object.entries(per).flatMap(([id, n]) => pick(BANKS.find(b => b.id === id).make(), n)));
   tAns = new Array(tQs.length).fill(null); tI = 0;
   $('#tStart').style.display = 'none'; $('#tBox').style.display = '';
