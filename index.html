@@ -61,7 +61,11 @@
   .btn.green{background:var(--green);color:#fff}
   .btn:disabled{opacity:.5;cursor:default}
   .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-  select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid #c5cfe8}
+  .row label{display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-weight:600;flex:1 1 220px;min-width:0}
+  select{font:inherit;font-weight:500;padding:10px 34px 10px 12px;border-radius:10px;border:1px solid #c5cfe8;background:#fff;
+    width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;cursor:pointer;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9'><path d='M1 1l6 6 6-6' stroke='%232a3a66' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat:no-repeat;background-position:right 12px center}
   /* desinențe */
   .brushes button{border:2px solid transparent;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:.95rem}
   .brushes button.on{border-color:var(--ink);box-shadow:0 0 0 2px #fff inset}
