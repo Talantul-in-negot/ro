@@ -352,6 +352,7 @@
       <tr><td><b>circumstanțial de loc</b></td><td>unde?</td><td>Alergăm cu viteză <u>pe hol</u>.</td></tr>
     </table>
     <p>Complementele și circumstanțialele se pot exprima prin <b>substantiv</b> sau <b>pronume</b>.</p>
+    <div class="warn"><b>Atenție!</b> „Anca o strigă <u>pe Matei</u>” → tot <b>complement direct</b>, deși apare „pe”. Înaintea unui complement direct exprimat prin nume de persoană (sau prin ceva hotărât, cunoscut), „pe” <b>nu e o prepoziție cu sens propriu</b> — e doar marca lui, iar întrebarea rămâne „pe cine?”. Complementul <b>prepozițional</b> apare cu alte prepoziții care chiar leagă un sens: <i>cu, despre, la, pentru, după…</i> (<i>Luiza fuge <u>după el</u></i>).</div>
     <h3>Prepoziția</h3>
     <p><span class="hl">Prepoziția</span> este partea de vorbire neflexibilă care leagă un atribut, un complement sau un circumstanțial de cuvântul determinat.</p>
     <p>După alcătuire, prepozițiile sunt:</p>
@@ -811,7 +812,7 @@ const B_GRAD = () => GRAD_SENT.map(([q, a, e]) => mcq('Ce grad de comparație ar
 // 8. complementul și circumstanțialul
 const COMPL_LABELS = ['complement direct', 'complement indirect', 'complement prepozițional', 'circumstanțial de timp', 'circumstanțial de loc', 'circumstanțial de mod'];
 const COMPL_SENT = [
-  ['Anca o strigă **pe Matei**.', 'complement direct', 'răspunde la întrebarea pe cine?'],
+  ['Anca o strigă **pe Matei**.', 'complement direct', 'răspunde la întrebarea pe cine?; aici „pe” nu e o prepoziție cu sens propriu, ci doar marca complementului direct (apare des la nume de persoană).'],
   ['Maria face **un desen**.', 'complement direct', 'răspunde la întrebarea ce?'],
   ['Dinu îi dă **Alinei** un semn.', 'complement indirect', 'răspunde la întrebarea cui?'],
   ['Luiza fuge **după el**.', 'complement prepozițional', 'răspunde la întrebarea după cine?'],
