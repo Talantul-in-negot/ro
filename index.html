@@ -83,19 +83,21 @@
   .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
   /* quiz */
   .q{font-size:1.1rem;margin:6px 0 10px}
-  .opts{display:grid;gap:8px}
+  #pBox .opt,#tBox .opt{display:block;width:100%;margin:8px 0}
   .opt{text-align:left;border:1px solid #c5cfe8;background:#fff;padding:10px 12px;border-radius:10px;font-size:1rem;cursor:pointer;color:var(--ink)}
-  .opt:hover{background:#f4f7fd}
-  .opt.correct{background:var(--ok);border-color:var(--green)}
-  .opt.wrong{background:var(--bad);border-color:var(--red)}
-  .opt.picked{border-color:var(--blue);background:#e9f0fd}
-  .feedback{margin-top:10px;padding:8px 10px;border-radius:8px}
-  .feedback.ok{background:var(--ok)} .feedback.bad{background:var(--bad)}
+  .opt:hover:not(:disabled){background:#f4f7fd}
+  .opt.ok{background:var(--ok);border-color:var(--green)}
+  .opt.bad{background:var(--bad);border-color:var(--red)}
+  .opt.sel{border-color:var(--blue);background:#e9f0fd}
+  .fb{margin-top:10px;padding:8px 10px;border-radius:8px}
+  .fb.ok{background:var(--ok)} .fb.bad{background:var(--bad)}
+  .fb small{display:block;font-size:.85rem;color:var(--muted);margin-top:4px}
+  .muted{font-size:.85rem;color:var(--muted)}
+  .prog{height:8px;background:#e7ecf8;border-radius:99px;overflow:hidden;margin:8px 0}
+  .prog i{display:block;height:100%;background:var(--green)}
+  .btn.ghost{background:#e7ecf8;color:var(--ink)}
   .score{font-weight:700;font-size:1.05rem}
-  .progress{height:8px;background:#e7ecf8;border-radius:99px;overflow:hidden;margin:8px 0}
-  .progress div{height:100%;background:var(--green);width:0}
   .big{font-size:2rem;font-weight:800}
-  .review li{margin:6px 0}
   .small{font-size:.85rem;color:var(--muted)}
   b{font-weight:700}
   .q b{background:var(--yellow);padding:0 3px;border-radius:3px}
@@ -427,12 +429,13 @@
     <p>28 de întrebări amestecate din toate capitolele. Răspunsurile se văd la final, cu explicații. Nota se calculează cu 1 punct din oficiu.</p>
     <button class="btn green" id="tGo">▶ Începe testul</button>
   </div>
-  <div class="card" id="tBox" style="display:none"></div>
+  <div id="tBox" style="display:none"></div>
 </section>
 
 </main>
 
 <script src="https://talantul-in-negot.github.io/shared/robotel.v2.js?v=4"></script>
+<script src="https://talantul-in-negot.github.io/shared/exercitii.v1.js?v=1"></script>
 <script>
 /* ================= utilitare ================= */
 const $ = s => document.querySelector(s);
@@ -811,76 +814,32 @@ const BANKS = [
 /* ================= EXERSEZ ================= */
 $('#pBank').innerHTML = BANKS.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
 let pQueue = [], pOk = 0, pTot = 0;
+// întrebările din bănci au răspunsul ca text și pot conține HTML; playerul vrea indexul variantei
+const EX = { rich: s => { const t = document.createElement('template'); t.innerHTML = s; return t.content; } };
+const caIntrebare = x => ({ type: 'mcq', q: x.q, options: x.options, answer: x.options.indexOf(x.answer), why: x.explain });
 function pNext() {
   if (!pQueue.length) pQueue = shuffle(BANKS.find(b => b.id === $('#pBank').value).make());
-  const q = pQueue.pop();
-  const box = $('#pBox');
-  box.innerHTML = `<div class="q">${q.q}</div><div class="opts">${q.options.map(o => `<button class="opt">${o}</button>`).join('')}</div><div id="pFb"></div>`;
-  box.querySelectorAll('.opt').forEach(b => b.onclick = () => {
-    if (box.dataset.done === '1') return;
-    box.dataset.done = '1'; pTot++;
-    const right = b.textContent === q.answer;
-    if (right) pOk++;
-    box.querySelectorAll('.opt').forEach(x => { if (x.textContent === q.answer) x.classList.add('correct'); });
-    if (!right) b.classList.add('wrong');
-    $('#pFb').innerHTML = `<div class="feedback ${right ? 'ok' : 'bad'}">${right ? '✔ Corect!' : '✘ Răspuns corect: <b>' + q.answer + '</b>'}${q.explain ? '<br><span class="small">' + q.explain + '</span>' : ''}</div>
-      <button class="btn" id="pGo">Următoarea ➜</button>`;
-    $('#pGo').onclick = pNext;
+  const go = document.createElement('button');
+  go.className = 'btn'; go.textContent = 'Următoarea ➜'; go.style.display = 'none'; go.onclick = pNext;
+  const noduri = Exercitii.intrebare(caIntrebare(pQueue.pop()), Object.assign({ dupaFb: () => { go.style.display = ''; } }, EX), ok => {
+    pTot++; if (ok) pOk++;
     $('#pScore').textContent = `${pOk} / ${pTot}`;
   });
-  box.dataset.done = '0';
+  const row = document.createElement('div'); row.className = 'row'; row.append(go);
+  $('#pBox').replaceChildren(...noduri, row);
 }
 $('#pBank').onchange = () => { pQueue = []; pOk = 0; pTot = 0; $('#pScore').textContent = '0 / 0'; pNext(); };
 pNext();
 
 /* ================= TEST ================= */
-let tQs = [], tAns = [], tI = 0;
 $('#tGo').onclick = () => {
   const per = { sent: 6, afi: 4, role: 3, pred: 2, subj: 2, misc: 3, grad: 3, compl: 3, combin: 2 };
-  tQs = shuffle(Object.entries(per).flatMap(([id, n]) => pick(BANKS.find(b => b.id === id).make(), n)));
-  tAns = new Array(tQs.length).fill(null); tI = 0;
-  $('#tStart').style.display = 'none'; $('#tBox').style.display = '';
-  tShow();
-};
-function tShow() {
-  const q = tQs[tI];
-  $('#tBox').innerHTML = `<div class="small">Întrebarea ${tI + 1} din ${tQs.length}</div>
-    <div class="progress"><div style="width:${100 * tI / tQs.length}%"></div></div>
-    <div class="q">${q.q}</div>
-    <div class="opts">${q.options.map(o => `<button class="opt${tAns[tI] === o ? ' picked' : ''}">${o}</button>`).join('')}</div>
-    <div class="row" style="margin-top:12px">
-      <button class="btn sec" id="tPrev" ${tI === 0 ? 'disabled' : ''}>⬅ Înapoi</button>
-      ${tI < tQs.length - 1 ? `<button class="btn" id="tNext">Înainte ➜</button>` : `<button class="btn green" id="tEnd">✔ Termină testul</button>`}
-    </div>`;
-  document.querySelectorAll('#tBox .opt').forEach(b => b.onclick = () => {
-    tAns[tI] = b.textContent;
-    document.querySelectorAll('#tBox .opt').forEach(x => x.classList.toggle('picked', x === b));
-  });
-  $('#tPrev').onclick = () => { tI--; tShow(); };
-  if ($('#tNext')) $('#tNext').onclick = () => { tI++; tShow(); };
-  if ($('#tEnd')) $('#tEnd').onclick = tEnd;
-}
-function tEnd() {
-  const empty = tAns.filter(a => a === null).length;
-  if (empty && !confirm(`Ai ${empty} întrebări fără răspuns. Termini oricum?`)) return;
-  const ok = tQs.filter((q, i) => tAns[i] === q.answer).length;
-  const nota = Math.round((1 + 9 * ok / tQs.length) * 100) / 100;
-  const msg = nota >= 9.5 ? '🏆 Excelent!' : nota >= 8 ? '👏 Foarte bine!' : nota >= 6 ? '🙂 Bine, mai exersează puțin.' : '💪 Mai citește teoria și reia exercițiile.';
-  $('#tBox').innerHTML = `<h2>Rezultat</h2>
-    <div class="big">${ok} / ${tQs.length} &nbsp;·&nbsp; nota ${nota.toFixed(2)}</div>
-    <p>${msg}</p>
-    <button class="btn green" id="tAgain">↺ Test nou</button>
-    <h3>Corectare</h3>
-    <ol class="review">${tQs.map((q, i) => {
-      const r = tAns[i] === q.answer;
-      return `<li><div>${q.q}</div>
-        <div class="${r ? 'green' : 'red'}">${r ? '✔' : '✘'} Răspunsul tău: ${tAns[i] ?? '—'}</div>
-        ${r ? '' : `<div>Corect: <b>${q.answer}</b></div>`}
-        ${q.explain ? `<div class="small">${q.explain}</div>` : ''}</li>`;
-    }).join('')}</ol>`;
-  $('#tAgain').onclick = $('#tGo').onclick;
+  const qs = shuffle(Object.entries(per).flatMap(([id, n]) => pick(BANKS.find(b => b.id === id).make(), n))).map(caIntrebare);
+  $('#tStart').style.display = 'none';
+  const box = $('#tBox'); box.style.display = ''; box.replaceChildren();
+  Exercitii.ruleaza(box, qs, Object.assign({ mod: 'test', dinNou: () => $('#tGo').onclick() }, EX));
   window.scrollTo(0, 0);
-}
+};
 
 /* ================= ROBOTELUL (asistent comun, din shared/robotel.v2.js) ================= */
 // glosar: termen, tab unde se găsește răspunsul, text de căutat pe pagină pentru a derula/lumina, definiție scurtă
