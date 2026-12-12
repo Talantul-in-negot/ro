@@ -15,6 +15,8 @@
   header{background:var(--ink);color:#fff;padding:14px 18px}
   header h1{margin:0;font-size:1.3rem}
   header p{margin:2px 0 0;opacity:.8;font-size:.9rem}
+  header .rc-chip{position:absolute;top:12px;right:14px}
+  header h1,header p{padding-right:84px}
   nav{display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:0;background:#fff;
     position:fixed;left:0;right:0;bottom:0;z-index:30;border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.08);
     padding-bottom:env(safe-area-inset-bottom)}
@@ -436,6 +438,7 @@
 
 <script src="https://talantul-in-negot.github.io/shared/robotel.v2.js?v=4"></script>
 <script src="https://talantul-in-negot.github.io/shared/exercitii.v1.js?v=1"></script>
+<script src="https://talantul-in-negot.github.io/shared/recompense.v1.js?v=1"></script>
 <script>
 /* ================= utilitare ================= */
 const $ = s => document.querySelector(s);
@@ -832,6 +835,13 @@ $('#pBank').onchange = () => { pQueue = []; pOk = 0; pTot = 0; $('#pScore').text
 pNext();
 
 /* ================= TEST ================= */
+// XP, niveluri, insigne și zile la rând (shared/recompense.v1.js)
+Recompense.start({
+  cheie: 'verbul-xp',
+  loc: p => document.querySelector('header').append(p),
+  insigne: [{ id: 'verb', ic: '📒', nume: 'Expert la verb', desc: '3 teste cu nota peste 9', numara: ev => ev.tip === 'final' && ev.mod === 'test' && ev.nota >= 9, prag: 3 }],
+});
+
 $('#tGo').onclick = () => {
   const per = { sent: 6, afi: 4, role: 3, pred: 2, subj: 2, misc: 3, grad: 3, compl: 3, combin: 2 };
   const qs = shuffle(Object.entries(per).flatMap(([id, n]) => pick(BANKS.find(b => b.id === id).make(), n))).map(caIntrebare);
