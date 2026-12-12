@@ -432,7 +432,7 @@
 
 </main>
 
-<script src="https://talantul-in-negot.github.io/shared/robotel.v2.js"></script>
+<script src="https://talantul-in-negot.github.io/shared/robotel.v2.js?v=2"></script>
 <script>
 /* ================= utilitare ================= */
 const $ = s => document.querySelector(s);
@@ -924,6 +924,23 @@ if (window.Robotel) (function () {
     sugestii: ['Ce este un verb copulativ?', 'Ce este predicatul nominal?', 'Cum fac testul?', 'Ce este subiectul inclus?', 'Formele lui a fi'],
     deschide: tab => document.querySelector(`#nav [data-tab="${tab}"]`).click(),
     zona: "main section.active",
+    // baza de cunoștințe: fiecare card de teorie (titlul h2) și fiecare subtitlu h3 cu textul de sub el
+    cunostinte: () => {
+      const TABS = { teorie: 'Teorie', afi: 'Conjugare „a fi”', desin: 'Desinențe și sufixe' }, out = [];
+      const txt = (el, drop) => { const c = el.cloneNode(true); if (drop) c.querySelectorAll(drop).forEach(x => x.remove());
+        c.querySelectorAll('td,th,p,li,div,h3,br,tr').forEach(x => x.append(' ')); return c.textContent.replace(/\s+/g, ' ').trim(); };
+      for (const tab in TABS) document.querySelectorAll(`#${tab} .card`).forEach(card => {
+        const h2 = card.querySelector('h2'); if (!h2) return;
+        const t2 = txt(h2);
+        out.push({ tab, kind: TABS[tab], term: t2, text: txt(card, 'h2'), el: card });
+        card.querySelectorAll('h3').forEach(h3 => {
+          let tx = '', n = h3.nextElementSibling;
+          while (n && !/^H[23]$/.test(n.tagName)) { tx += ' ' + txt(n); n = n.nextElementSibling; }
+          out.push({ tab, kind: TABS[tab] + ' · ' + t2, term: txt(h3), text: tx.trim(), el: h3, sub: true });
+        });
+      });
+      return out;
+    },
     placeholder: "Scrie o întrebare (ex: ce e un verb copulativ?)",
     negasit: "Nu am găsit exact asta. Încearcă un singur termen, de exemplu „desinență”, „conjunctiv” sau „subiect”.",
   });
