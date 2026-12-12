@@ -432,7 +432,7 @@
 
 </main>
 
-<script src="https://talantul-in-negot.github.io/shared/robotel.v2.js?v=3"></script>
+<script src="https://talantul-in-negot.github.io/shared/robotel.v2.js?v=4"></script>
 <script>
 /* ================= utilitare ================= */
 const $ = s => document.querySelector(s);
@@ -927,7 +927,16 @@ if (window.Robotel) (function () {
   Robotel.init({
     glosar: G, faq: FAQ,
     sinonime: [['subiect omis', 'subiect neexprimat', 'subiect inclus'], ['verb de legatura', 'verb copulativ'], ['terminatie', 'desinenta']],
-    sugestii: ['Ce este un verb copulativ?', 'Ce este predicatul nominal?', 'Cum fac testul?', 'Ce este subiectul inclus?', 'Formele lui a fi'],
+    // sugestiile se schimbă după fila deschisă
+    sugestii: () => {
+      const tab = ((document.querySelector('#nav button.active') || {}).dataset || {}).tab;
+      return ({
+        teorie: ['Ce este un verb copulativ?', 'Ce este predicatul nominal?', 'Ce este subiectul inclus?', 'Verbele auxiliare', 'Gradele de comparație'],
+        afi: ['Formele lui a fi', 'Ce este un verb copulativ?', 'Ce este predicatul nominal?'],
+        desin: ['Ce e o desinență?', 'Sufixul de mod', 'Ce este subiectul inclus?'],
+      })[tab] || ['Cum fac testul?', 'Ce este un verb copulativ?', 'Ce este subiectul inclus?', 'Formele lui a fi'];
+    },
+    salut: 'Salut! Întreabă-mă ceva din teorie. Răspund din cardurile ei și te duc la locul răspunsului.',
     deschide: tab => document.querySelector(`#nav [data-tab="${tab}"]`).click(),
     zona: "main section.active",
     // baza de cunoștințe: fiecare card de teorie (titlul h2) și fiecare subtitlu h3 cu textul de sub el
