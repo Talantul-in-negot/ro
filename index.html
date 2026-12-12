@@ -432,7 +432,7 @@
 
 </main>
 
-<script src="https://talantul-in-negot.github.io/shared/robotel.v2.js?v=2"></script>
+<script src="https://talantul-in-negot.github.io/shared/robotel.v2.js?v=3"></script>
 <script>
 /* ================= utilitare ================= */
 const $ = s => document.querySelector(s);
@@ -926,6 +926,7 @@ if (window.Robotel) (function () {
   ];
   Robotel.init({
     glosar: G, faq: FAQ,
+    sinonime: [['subiect omis', 'subiect neexprimat', 'subiect inclus'], ['verb de legatura', 'verb copulativ'], ['terminatie', 'desinenta']],
     sugestii: ['Ce este un verb copulativ?', 'Ce este predicatul nominal?', 'Cum fac testul?', 'Ce este subiectul inclus?', 'Formele lui a fi'],
     deschide: tab => document.querySelector(`#nav [data-tab="${tab}"]`).click(),
     zona: "main section.active",
