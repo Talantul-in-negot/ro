@@ -1,0 +1,176 @@
+// Teste pentru ro („A fi” și părți de vorbire): băncile de întrebări, tabelele de forme, exersarea, testul și progresul.
+// Rulare: node --test tests/ro.test.mjs   (cere depozitul `shared` alături și `npm install` făcut în el)
+import test, { after } from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { deschide } from '../../shared/tests/pagina.mjs';
+
+const HTML = path.resolve(import.meta.dirname, '../index.html');
+const GANCA = [['/* ================= EXERSEZ ================= */',
+  'window.__t={BANKS,AFI,norm,strip,get EX(){return EX},get caIntrebare(){return caIntrebare}};']];
+const deschidePagina = stocare => {
+  const p = deschide(HTML, { ganci: GANCA, stocare });
+  after(() => p.w.close());
+  return p;
+};
+const click = (p, el) => el.dispatchEvent(new p.w.MouseEvent('click', { bubbles: true }));
+
+/** Textul variantei corecte, randat ca în pagină (poate conține HTML). */
+const text = (p, html) => { const t = p.d.createElement('template'); t.innerHTML = html; return t.content.textContent; };
+/** Prinde întrebările trimise jucătorului comun, ca testul să știe răspunsurile. */
+function prinde(p) {
+  const prinse = [];
+  const E = p.w.Exercitii, intrebare = E.intrebare, ruleaza = E.ruleaza;
+  E.intrebare = (q, ...r) => { prinse.push(q); return intrebare(q, ...r); };
+  E.ruleaza = (box, qs, ...r) => { prinse.push(...qs); return ruleaza(box, qs, ...r); };
+  return prinse;
+}
+// răspunsul corect îl luăm din banca de întrebări (sursa), nu din întrebarea deja transformată pentru player
+const raspunsBanca = p => {
+  const m = new Map();
+  for (const b of p.w.__t.BANKS) if (b.id !== 'all') for (const x of b.make()) m.set(x.q, x.answer);
+  return m;
+};
+const optiune = (p, root, q, corect) => {
+  const bun = text(p, (p.__bank ??= raspunsBanca(p)).get(q.q));
+  const btns = [...root.querySelectorAll('.opt')];
+  return corect ? btns.find(b => b.textContent === bun) : btns.find(b => b.textContent !== bun);
+};
+
+test('băncile: fiecare întrebare e completă (răspunsul există printre variante, fără dubluri, cu explicație)', () => {
+  const { w } = deschidePagina({});
+  const { BANKS } = w.__t;
+  assert.ok(BANKS.length >= 9);
+  for (const b of BANKS) {
+    const qs = b.make();
+    assert.ok(qs.length >= 2, b.id);
+    for (const x of qs) {
+      assert.ok(x.q && x.options.length >= 2 && x.answer, `${b.id}: ${x.q}`);
+      assert.ok(x.options.includes(x.answer), `${b.id}: răspunsul „${x.answer}” nu e printre variante (${x.q})`);
+      assert.equal(new Set(x.options).size, x.options.length, `${b.id}: variante duplicate la ${x.q}`);
+      const ca = w.__t.caIntrebare(x);
+      assert.equal(ca.options[ca.answer], x.answer, `${b.id}: indexul răspunsului nu duce la răspunsul corect (${x.q})`);
+      assert.ok(x.explain && x.explain.length > 3, `${b.id}: fără explicație la ${x.q}`);
+      assert.doesNotMatch(x.q + x.options.join() + x.explain, /\*\*|undefined|\bnull\b|NaN|\[object|\{\{/, `${b.id}: ${x.q}`);
+    }
+  }
+});
+
+test('băncile: testul găsește destule întrebări în fiecare, iar „toate” le adună pe toate', () => {
+  const { w } = deschidePagina({});
+  const { BANKS } = w.__t;
+  const per = { sent: 6, afi: 4, role: 3, pred: 2, subj: 2, misc: 3, grad: 3, compl: 3, combin: 2 };
+  const mare = id => BANKS.find(b => b.id === id).make().length;
+  for (const id in per) assert.ok(mare(id) >= per[id], `${id}: ${mare(id)} < ${per[id]}`);
+  const toate = BANKS.find(b => b.id === 'all').make().length;
+  assert.equal(toate, BANKS.filter(b => b.id !== 'all').reduce((s, b) => s + b.make().length, 0));
+});
+
+test('tabelul „a fi”: fiecare formă are răspuns, iar „Arată” + „Verifică” dă toate corecte', () => {
+  const p = deschidePagina({});
+  const { AFI } = p.w.__t;
+  for (const t of AFI) assert.ok(t.f.length === t.p.length && t.f.every(a => a.length && a.every(Boolean)), t.id);
+  click(p, p.d.querySelector('#afiHide'));
+  for (const t of AFI) {
+    click(p, p.d.querySelector(`[data-reveal="${t.id}"]`));
+    click(p, p.d.querySelector(`[data-check="${t.id}"]`));
+    assert.match(p.d.querySelector(`[data-msg="${t.id}"]`).textContent, new RegExp(`^${t.f.length} / ${t.f.length} corecte`), t.id);
+  }
+  assert.deepEqual(p.erori, []);
+});
+
+test('tabelul „a fi”: fără diacritice se acceptă cu avertisment, greșit se marchează', () => {
+  const p = deschidePagina({});
+  click(p, p.d.querySelector('#afiHide'));
+  const box = p.d.querySelector('.tense[data-id="ip"]');
+  const inps = [...box.querySelectorAll('input')];
+  ['sunt', 'esti', 'este', 'suntem', 'sunteti', 'xyz'].forEach((v, i) => (inps[i].value = v));
+  click(p, box.querySelector('[data-check]'));
+  const msg = box.querySelector('[data-msg]').textContent;
+  assert.match(msg, /^5 \/ 6 corecte/);
+  assert.match(msg, /diacritice/);
+  assert.equal(inps[5].className, 'bad');
+  assert.equal(inps[2].className, 'ok'); // „este” sau „e”
+});
+
+test('verificarea textului: ş/ţ vechi, majuscule, spații, punct și semn de exclamare', () => {
+  const { norm, strip } = deschidePagina({}).w.__t;
+  assert.equal(norm('  Şedinţă! '), 'ședință');
+  assert.equal(norm('A  FI.'), 'a fi');
+
+  assert.equal(strip('ședință'), 'sedinta');
+  assert.equal(strip('ŞEDINŢĂ'), 'sedinta');
+});
+
+test('exersare: varianta corectă crește scorul, cea greșită nu, apoi „Următoarea” aduce altă întrebare', () => {
+  const p = deschidePagina({});
+  const prinse = prinde(p);
+  const sel = p.d.querySelector('#pBank');
+  sel.value = 'afi';
+  sel.dispatchEvent(new p.w.Event('change'));
+  const box = p.d.querySelector('#pBox');
+  const q1 = prinse.at(-1);
+  click(p, optiune(p, box, q1, true));
+  assert.equal(p.d.querySelector('#pScore').textContent, '1 / 1');
+  assert.ok(box.querySelector('.fb.ok'));
+  const urm = [...box.querySelectorAll('button')].find(b => /Următoarea/.test(b.textContent));
+  assert.ok(urm && urm.style.display !== 'none');
+  click(p, urm);
+  const q2 = prinse.at(-1);
+  assert.notEqual(q2, q1);
+  click(p, optiune(p, box, q2, false));
+  assert.equal(p.d.querySelector('#pScore').textContent, '1 / 2');
+  assert.ok(box.querySelector('.fb.bad'));
+  assert.ok(box.querySelector('.opt.ok'), 'varianta corectă se arată după greșeală');
+  assert.deepEqual(p.erori, []);
+});
+
+test('schimbarea băncii resetează scorul', () => {
+  const p = deschidePagina({});
+  prinde(p);
+  const box = p.d.querySelector('#pBox'), sel = p.d.querySelector('#pBank');
+  click(p, box.querySelector('.opt'));
+  assert.notEqual(p.d.querySelector('#pScore').textContent, '0 / 0');
+  sel.value = 'role';
+  sel.dispatchEvent(new p.w.Event('change'));
+  assert.equal(p.d.querySelector('#pScore').textContent, '0 / 0');
+});
+
+function dați(p, corect) {
+  const prinse = prinde(p);
+  click(p, p.d.querySelector('#tGo'));
+  const box = p.d.querySelector('#tBox');
+  const total = prinse.length;
+  for (let k = 0; k < total; k++) {
+    click(p, optiune(p, box, prinse[k], corect));
+    const nav = [...box.querySelectorAll('.row .btn')].at(-1);
+    click(p, nav); // „Înainte” sau, la ultima, „Termină”
+  }
+  return { total, text: box.textContent };
+}
+
+test('testul: toate corecte dau nota 10, XP și zile la rând salvate', () => {
+  const p = deschidePagina({});
+  const { total, text: t } = dați(p, true);
+  assert.equal(total, 28);
+  assert.match(t, new RegExp(`${total} / ${total}`));
+  assert.match(t, /nota 10\.00/);
+  const salvat = JSON.parse(p.w.localStorage.getItem('verbul-xp'));
+  assert.ok(salvat.xp > 0, 'XP salvat: ' + salvat.xp);
+  assert.deepEqual(p.erori, []);
+});
+
+test('testul: toate greșite dau nota 1 și niciun XP pentru insigna de test', () => {
+  const p = deschidePagina({});
+  const { total, text: t } = dați(p, false);
+  assert.match(t, new RegExp(`0 / ${total}`));
+  assert.match(t, /nota 1\.00/);
+  const salvat = JSON.parse(p.w.localStorage.getItem('verbul-xp') || '{}');
+  assert.ok(!(salvat.insigne && salvat.insigne.verb));
+});
+
+test('date stricate în memorie nu strică pagina', () => {
+  const p = deschidePagina({ 'verbul-xp': '{rupt' });
+  assert.ok(p.d.querySelector('#pBox .opt'));
+  assert.deepEqual(p.erori, []);
+});
