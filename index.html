@@ -436,8 +436,9 @@
 
 </main>
 
-<script src="https://talantul-in-negot.github.io/shared/robotel.v2.js?v=8"></script>
-<script src="https://talantul-in-negot.github.io/shared/exercitii.v1.js?v=1"></script>
+<script src="https://talantul-in-negot.github.io/shared/robotel.v2.js?v=10"></script>
+<script src="https://talantul-in-negot.github.io/shared/exercitii.v1.js?v=2"></script>
+<script src="https://talantul-in-negot.github.io/shared/statistici.v1.js?v=1"></script>
 <script src="https://talantul-in-negot.github.io/shared/recompense.v1.js?v=1"></script>
 <script>
 /* ================= utilitare ================= */
@@ -811,17 +812,19 @@ const BANKS = [
   { id: 'grad', name: 'Gradele de comparație ale adjectivului', make: B_GRAD },
   { id: 'compl', name: 'Complementul și circumstanțialul', make: B_COMPL },
   { id: 'combin', name: 'Prepoziția și posibilitățile combinatorii ale verbului', make: B_COMBIN },
-  { id: 'all', name: '🎲 Toate amestecate', make: () => BANKS.filter(b => b.id !== 'all').flatMap(b => b.make()) },
+  { id: 'all', name: '🎲 Toate amestecate', make: () => BANKS.filter(b => b.id !== 'all').flatMap(deLa) },
 ];
 
 /* ================= EXERSEZ ================= */
 $('#pBank').innerHTML = BANKS.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
 let pQueue = [], pOk = 0, pTot = 0;
 // întrebările din bănci au răspunsul ca text și pot conține HTML; playerul vrea indexul variantei
+// întrebările poartă secțiunea (banca din care vin) pentru statistici
+function deLa(b) { return b.make().map(x => x.sec ? x : Object.assign({ sec: b.name }, x)); }
 const EX = { rich: s => { const t = document.createElement('template'); t.innerHTML = s; return t.content; } };
-const caIntrebare = x => ({ type: 'mcq', q: x.q, options: x.options, answer: x.options.indexOf(x.answer), why: x.explain });
+const caIntrebare = x => ({ type: 'mcq', q: x.q, options: x.options, answer: x.options.indexOf(x.answer), why: x.explain, sec: x.sec });
 function pNext() {
-  if (!pQueue.length) pQueue = shuffle(BANKS.find(b => b.id === $('#pBank').value).make());
+  if (!pQueue.length) pQueue = shuffle(deLa(BANKS.find(b => b.id === $('#pBank').value)));
   const go = document.createElement('button');
   go.className = 'btn'; go.textContent = 'Următoarea ➜'; go.style.display = 'none'; go.onclick = pNext;
   const noduri = Exercitii.intrebare(caIntrebare(pQueue.pop()), Object.assign({ dupaFb: () => { go.style.display = ''; } }, EX), ok => {
@@ -844,7 +847,7 @@ Recompense.start({
 
 $('#tGo').onclick = () => {
   const per = { sent: 6, afi: 4, role: 3, pred: 2, subj: 2, misc: 3, grad: 3, compl: 3, combin: 2 };
-  const qs = shuffle(Object.entries(per).flatMap(([id, n]) => pick(BANKS.find(b => b.id === id).make(), n))).map(caIntrebare);
+  const qs = shuffle(Object.entries(per).flatMap(([id, n]) => pick(deLa(BANKS.find(b => b.id === id)), n))).map(caIntrebare);
   $('#tStart').style.display = 'none';
   const box = $('#tBox'); box.style.display = ''; box.replaceChildren();
   Exercitii.ruleaza(box, qs, Object.assign({ mod: 'test', dinNou: () => $('#tGo').onclick() }, EX));
@@ -893,6 +896,7 @@ if (window.Robotel) (function () {
     [/a fi|conjug/, 'afi', 'Fila „🔤 Conjugare a fi” are toate modurile și timpurile lui „a fi”, cu exercițiu de completat.'],
     [/desinent|sufix/, 'desin', 'Fila „🎨 Desinențe și sufixe” are exercițiul de colorat, ca în manual.'],
   ];
+  Statistici.start({ app: 'ro', eticheta: 'Verbul', sectiune: q => q.sec });
   Robotel.init({
     glosar: G, faq: FAQ,
     sinonime: [['subiect omis', 'subiect neexprimat', 'subiect inclus'], ['verb de legatura', 'verb copulativ'], ['terminatie', 'desinenta']],
