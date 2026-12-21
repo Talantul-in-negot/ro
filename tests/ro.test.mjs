@@ -174,3 +174,21 @@ test('date stricate în memorie nu strică pagina', () => {
   assert.ok(p.d.querySelector('#pBox .opt'));
   assert.deepEqual(p.erori, []);
 });
+
+test('testul: scorul pe capitole, cu cel mai slab primul, adună cât tot testul', () => {
+  const p = deschidePagina({});
+  const prinse = prinde(p);
+  click(p, p.d.querySelector('#tGo'));
+  const box = p.d.querySelector('#tBox'), slab = prinse[0].sec; // greșim doar capitolul primei întrebări
+  for (let k = 0; k < prinse.length; k++) {
+    click(p, optiune(p, box, prinse[k], prinse[k].sec !== slab));
+    click(p, [...box.querySelectorAll('.row .btn')].at(-1));
+  }
+  const rand = [...box.querySelectorAll('#tCap tr')].map(tr => [...tr.cells].map(c => c.textContent));
+  assert.equal(rand.length, 9);
+  assert.equal(rand[0][0], slab);
+  assert.match(rand[0][1], /^0 \/ \d+ 🔁$/);
+  assert.ok(rand.slice(1).every(r => r[1].endsWith('✅')));
+  assert.equal(rand.reduce((s, r) => s + +r[1].split('/')[1].trim().split(' ')[0], 0), 28);
+  assert.deepEqual(p.erori, []);
+});

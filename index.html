@@ -845,12 +845,22 @@ Recompense.start({
   insigne: [{ id: 'verb', ic: '📒', nume: 'Expert la verb', desc: '3 teste cu nota peste 9', numara: ev => ev.tip === 'final' && ev.mod === 'test' && ev.nota >= 9, prag: 3 }],
 });
 
+// scorul pe capitole la finalul testului, cel mai slab primul: copilul vede ce are de reluat
+function peCapitole(r, box) {
+  const cap = {};
+  r.items.forEach(q => { const c = cap[q.sec] || (cap[q.sec] = { ok: 0, n: 0 }); c.n++; if (!r.missed.includes(q)) c.ok++; });
+  const t = document.createElement('table'); t.id = 'tCap';
+  t.innerHTML = Object.entries(cap).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n)
+    .map(([nume, c]) => `<tr><td>${nume}</td><td style="white-space:nowrap"><b>${c.ok} / ${c.n}</b> ${c.ok === c.n ? '✅' : '🔁'}</td></tr>`).join('');
+  const h = document.createElement('h3'); h.textContent = 'Pe capitole';
+  box.querySelector('h3').before(h, t); // înaintea corectării
+}
 $('#tGo').onclick = () => {
   const per = { sent: 6, afi: 4, role: 3, pred: 2, subj: 2, misc: 3, grad: 3, compl: 3, combin: 2 };
   const qs = shuffle(Object.entries(per).flatMap(([id, n]) => pick(deLa(BANKS.find(b => b.id === id)), n))).map(caIntrebare);
   $('#tStart').style.display = 'none';
   const box = $('#tBox'); box.style.display = ''; box.replaceChildren();
-  Exercitii.ruleaza(box, qs, Object.assign({ mod: 'test', dinNou: () => $('#tGo').onclick() }, EX));
+  Exercitii.ruleaza(box, qs, Object.assign({ mod: 'test', dinNou: () => $('#tGo').onclick(), laFinal: peCapitole }, EX));
   window.scrollTo(0, 0);
 };
 
