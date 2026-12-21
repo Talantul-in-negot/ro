@@ -77,8 +77,7 @@
   .cell{width:38px;height:42px;border:1px solid #9aa6c8;margin-left:-1px;display:flex;align-items:center;justify-content:center;
     font-weight:700;font-size:1.1rem;cursor:pointer;user-select:none;background:#fff;flex:none}
   .cell.zero{color:#999;font-style:italic;margin-left:8px;border-style:dashed}
-  @media(max-width:600px){.cell{width:28px;height:32px;font-size:.85rem}.cell.zero{margin-left:6px}}
-  @media(max-width:380px){.cell{width:23px;height:27px;font-size:.72rem}}
+  @media(max-width:600px){.word .cells{flex:1 1 100%;flex-wrap:nowrap;min-width:0}.cell{flex:1 1 0;min-width:0;max-width:40px;height:46px;font-size:.95rem}.cell.zero{margin-left:5px}}
   .cell.c-r{background:#f8b4ae} .cell.c-b{background:#a9c6f5} .cell.c-g{background:#a8e0bd}
   .cell.wrong{outline:3px solid var(--red);outline-offset:-3px}
   .verdict{font-weight:700}
@@ -151,7 +150,9 @@
     <p class="ex"><span class="hl">Modul</span> este forma pe care o ia verbul pentru a arăta felul în care vorbitorul consideră acțiunea. Acțiunea poate fi:</p>
     <ul>
       <li><b>sigură</b>, la <b>indicativ</b> (<i>Ascult.</i>);</li>
-      <li><b>posibilă</b>, la <b>imperativ</b> (<i>Ascultă!</i>).</li>
+      <li><b>posibilă</b>, cerută sau dorită de vorbitor, la <b>imperativ</b> (<i>Ascultă!</i>);</li>
+      <li><b>posibilă, realizabilă</b>, la <b>conjunctiv</b> (<i>Să ascult.</i>);</li>
+      <li><b>legată de o condiție</b> sau <b>dorită</b>, la <b>condițional-optativ</b> (<i>Aș asculta.</i>).</li>
     </ul>
     <table>
       <tr><th>Mod</th><th>Ce arată</th><th>Timpuri / forme</th></tr>
@@ -294,7 +295,7 @@
     </ul>
     <div class="warn">Exemple de recunoaștere:<br>
       <i>Mi-ai dat cea mai bună veste din acest an.</i> → <b>superlativ relativ de superioritate</b><br>
-      <i>El n-a rezolvat cel mai puțin greu exercițiu din culegere.</i> → <b>superlativ relativ de inferioritate</b><br>
+      <i>El a rezolvat cel mai puțin greu exercițiu din culegere.</i> → <b>superlativ relativ de inferioritate</b><br>
       <i>I-am oferit mamei cele mai frumoase flori.</i> → <b>superlativ relativ de superioritate</b><br>
       <i>George este cel mai puțin fricos dintre ei.</i> → <b>superlativ relativ de inferioritate</b></div>
   </div>
@@ -386,9 +387,9 @@
     <div class="row">
       <label>Set de cuvinte:
         <select id="desSet">
-          <option value="mmcp">Mai-mult-ca-perfect (ca în manual, pag. 48)</option>
-          <option value="imp">Imperfect</option>
-          <option value="ps">Perfect simplu</option>
+          <option value="imp">1. Imperfect</option>
+          <option value="ps">2. Perfect simplu</option>
+          <option value="mmcp">3. Mai-mult-ca-perfect (ca în manual, pag. 48)</option>
         </select>
       </label>
     </div>
@@ -436,7 +437,7 @@
 
 </main>
 
-<script src="https://talantul-in-negot.github.io/shared/robotel.v2.js?v=16"></script>
+<script src="https://talantul-in-negot.github.io/shared/robotel.v2.js?v=17"></script>
 <script src="https://talantul-in-negot.github.io/shared/exercitii.v1.js?v=3"></script>
 <script src="https://talantul-in-negot.github.io/shared/statistici.v1.js?v=10"></script>
 <script src="https://talantul-in-negot.github.io/shared/recompense.v1.js?v=2"></script>
@@ -497,13 +498,20 @@ const AFI = [
   { id:'par', mod:'participiu', timp:'', how:'folosit la timpurile compuse', p:['—'], f:[['fost']] },
 ];
 const label = t => t.timp ? `${t.mod} – ${t.timp}` : t.mod;
+// și exercițiile proprii paginii intră în puncte și statistici, prin evenimentul playerului comun
+const anunta = (q, sec, ok, sol, dat) => document.dispatchEvent(new CustomEvent('exercitii:raspuns', { detail: { q: { q, sec }, ok, mod: 'exersare', sol, dat } }));
+let afiAles = 'ip'; // timpul lucrat acum în modul exercițiu („toate” = toate deodată)
+function arataTimp() {
+  document.querySelectorAll('#afiTables .tense').forEach(d => d.hidden = afiAles !== 'toate' && d.dataset.id !== afiAles);
+  document.querySelectorAll('#afiTables .card[data-mod]').forEach(c => c.hidden = !c.querySelector('.tense:not([hidden])'));
+}
 
 function renderAfi(hidden) {
   let html = '', lastMod = '';
   AFI.forEach(t => {
     if (t.mod !== lastMod) {
       if (lastMod) html += '</div></div>';
-      html += `<div class="card"><h2>Modul ${t.mod}</h2><div class="grid">`;
+      html += `<div class="card" data-mod><h2>Modul ${t.mod}</h2><div class="grid">`;
       lastMod = t.mod;
     }
     html += `<div class="tense" data-id="${t.id}"><h4>${t.timp ? t.timp[0].toUpperCase() + t.timp.slice(1) : 'Forma'}</h4><div class="how">${t.how}</div><table>`;
@@ -514,8 +522,15 @@ function renderAfi(hidden) {
     html += `</table>${hidden ? `<button class="btn" data-check="${t.id}">Verifică</button> <button class="btn sec" data-reveal="${t.id}">Arată</button> <span class="small" data-msg="${t.id}"></span>` : ''}</div>`;
   });
   html += '</div></div>';
+  if (hidden) html = `<div class="card row"><label>Exersez: <select id="afiUnul">${AFI.map(t => `<option value="${t.id}">${label(t)}</option>`).join('')}<option value="toate">toate deodată</option></select></label> <button class="btn sec" id="afiUrm">Următorul timp ➜</button></div>` + html;
   $('#afiTables').innerHTML = html;
   $('#afiScore').textContent = '';
+  if (!hidden) return;
+  const sel = $('#afiUnul');
+  sel.value = afiAles;
+  sel.onchange = () => { afiAles = sel.value; arataTimp(); };
+  $('#afiUrm').onclick = () => { sel.selectedIndex = (sel.selectedIndex + 1) % AFI.length; sel.onchange(); };
+  arataTimp();
 }
 $('#afiTables').addEventListener('click', e => {
   const id = e.target.dataset.check || e.target.dataset.reveal;
@@ -525,11 +540,13 @@ $('#afiTables').addEventListener('click', e => {
   let ok = 0, diac = false;
   box.querySelectorAll('input').forEach(inp => {
     const i = +inp.dataset.i, accepted = t.f[i];
-    if (e.target.dataset.reveal) { inp.value = accepted[0]; inp.className = ''; return; }
+    if (e.target.dataset.reveal) { inp.value = accepted[0]; inp.className = ''; inp.dataset.logat = 1; return; }
     const v = norm(inp.value);
     if (accepted.some(a => norm(a) === v)) { inp.className = 'ok'; ok++; }
     else if (v && accepted.some(a => strip(a) === strip(v))) { inp.className = 'ok'; ok++; diac = true; }
     else inp.className = 'bad';
+    // se numără prima încercare a fiecărei forme completate
+    if (v && !inp.dataset.logat) { inp.dataset.logat = 1; anunta(`Conjugă „a fi”: ${label(t)}, ${t.p[i]}`, 'Formele verbului „a fi”', inp.className === 'ok', accepted.join(' / '), inp.value); }
   });
   if (e.target.dataset.check) msg.textContent = `${ok} / ${t.f.length} corecte` + (diac ? ' · atenție la diacritice (ă, â, î, ș, ț)!' : '');
   else msg.textContent = '';
@@ -590,10 +607,18 @@ $('#desCheck').onclick = () => {
     v.textContent = ok ? '✔ corect' : '✘ mai încearcă';
     v.className = 'verdict ' + (ok ? 'ok' : 'bad');
     if (ok) good++;
+    const celule = [...w.querySelectorAll('.cell')];
+    if (!w.dataset.logat && celule.some(c => c.dataset.c)) {
+      w.dataset.logat = 1;
+      const NUME = { r: 'desinență', b: 'sufix', g: 'sufix de perfect simplu' };
+      const sol = DES[$('#desSet').value].words[+w.dataset.w].split(',').map(x => { const [txt, c] = x.split(':'); return c ? `${txt} (${NUME[c]})` : txt; }).join(' + ');
+      anunta(`Colorează desinența și sufixele în „${celule.slice(0, -1).map(c => c.textContent).join('')}” (${$('#desSet').value})`, 'Desinențe și sufixe (colorat)', ok, sol, '');
+    }
   });
   $('#desVerdict').textContent = `${good} / ${words.length} cuvinte corecte`;
 };
 $('#desSolve').onclick = () => {
+  document.querySelectorAll('#desWords .word').forEach(w => w.dataset.logat = 1); // rezolvarea văzută nu aduce puncte
   document.querySelectorAll('#desWords .cell').forEach(c => {
     c.dataset.c = c.dataset.exp;
     c.className = 'cell' + (c.textContent === 'Ø' ? ' zero' : '') + (c.dataset.exp ? ' c-' + c.dataset.exp : '');
@@ -716,7 +741,7 @@ const SUBJS = [
   ['Azi a nins puțin.', 4, 'fenomen meteorologic → nu are subiect'],
   ['Plouă de dimineață.', 4, 'fenomen meteorologic'],
 ];
-const B_SUBJ = () => SUBJS.map(([q, a, e]) => mcq('Ce fel de subiect are (propoziția cu) predicatul?<br>' + md(q), SUBJ[a], SUBJ, e, 4));
+const B_SUBJ = () => SUBJS.map(([q, a, e]) => mcq('Ce fel de subiect are propoziția (sau verbul îngroșat)?<br>' + md(q), SUBJ[a], SUBJ, e, 4));
 
 // 6. auxiliare, acord, desinențe, teorie
 const B_MISC = () => [
@@ -762,7 +787,7 @@ const GRAD_SENT = [
   ['Mi-ai dat **cea mai bună** veste din acest an.', 'superlativ relativ de superioritate', '„cea mai” + dintre toate'],
   ['I-am oferit mamei **cele mai frumoase** flori.', 'superlativ relativ de superioritate', '„cele mai” + dintre toate'],
   ['Este **cel mai puțin curajos** copil dintre ei.', 'superlativ relativ de inferioritate', '„cel mai puțin” + dintre ei'],
-  ['Nu a rezolvat **cel mai puțin greu** exercițiu din culegere.', 'superlativ relativ de inferioritate', '„cel mai puțin”'],
+  ['A rezolvat **cel mai puțin greu** exercițiu din culegere.', 'superlativ relativ de inferioritate', '„cel mai puțin”'],
   ['George este **cel mai puțin fricos** dintre ei.', 'superlativ relativ de inferioritate', '„cel mai puțin” + dintre ei'],
   ['Copilul este **foarte curajos**.', 'superlativ absolut de superioritate', '„foarte” + adjectiv (și tare, prea)'],
   ['Sunt **foarte generoși**.', 'superlativ absolut de superioritate', '„foarte” + adjectiv'],
@@ -817,25 +842,69 @@ const BANKS = [
 
 /* ================= EXERSEZ ================= */
 $('#pBank').innerHTML = BANKS.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
-let pQueue = [], pOk = 0, pTot = 0;
+let pQueue = [], pOk = 0, pTot = 0, pNr = 0, pBune = 0; // pNr, pBune: runda curentă
+const RUNDA = 10, GREU = /<b>(Tacă|Fie|Mânca-l-ar|Venire-ai)<\/b>/; // formele rare vin la urmă
 // întrebările din bănci au răspunsul ca text și pot conține HTML; playerul vrea indexul variantei
 // întrebările poartă secțiunea (banca din care vin) pentru statistici
 function deLa(b) { return b.make().map(x => x.sec ? x : Object.assign({ sec: b.name }, x)); }
 const EX = { rich: s => { const t = document.createElement('template'); t.innerHTML = s; return t.content; } };
 const caIntrebare = x => ({ type: 'mcq', q: x.q, options: x.options, answer: x.options.indexOf(x.answer), why: x.explain, sec: x.sec });
 function pNext() {
-  if (!pQueue.length) pQueue = shuffle(deLa(BANKS.find(b => b.id === $('#pBank').value)));
+  const banca = BANKS.find(b => b.id === $('#pBank').value);
+  const marime = Math.min(RUNDA, banca.make().length);
+  if (pNr >= marime) {
+    const h = document.createElement('h3'); h.textContent = `Rundă gata: ${pBune} din ${marime} ${pBune === marime ? '🌟' : '💪'}`;
+    const iar = document.createElement('button'); iar.className = 'btn'; iar.textContent = 'Rundă nouă ➜';
+    iar.onclick = () => { pNr = pBune = 0; pNext(); };
+    $('#pBox').replaceChildren(h, iar);
+    return;
+  }
+  // se scoate de la coadă: întrebările grele, puse la început, ies ultimele
+  if (!pQueue.length) pQueue = shuffle(deLa(banca)).sort((a, b) => GREU.test(b.q) - GREU.test(a.q));
+  pNr++;
   const go = document.createElement('button');
-  go.className = 'btn'; go.textContent = 'Următoarea ➜'; go.style.display = 'none'; go.onclick = pNext;
+  go.className = 'btn'; go.textContent = pNr >= marime ? 'Vezi rezultatul ➜' : 'Următoarea ➜'; go.style.display = 'none'; go.onclick = pNext;
   const noduri = Exercitii.intrebare(caIntrebare(pQueue.pop()), Object.assign({ dupaFb: () => { go.style.display = ''; } }, EX), ok => {
-    pTot++; if (ok) pOk++;
+    pTot++; if (ok) { pOk++; pBune++; }
     $('#pScore').textContent = `${pOk} / ${pTot}`;
   });
+  const nr = document.createElement('div'); nr.className = 'small'; nr.textContent = `Întrebarea ${pNr} din ${marime}`;
   const row = document.createElement('div'); row.className = 'row'; row.append(go);
-  $('#pBox').replaceChildren(...noduri, row);
+  $('#pBox').replaceChildren(nr, ...noduri, row);
 }
-$('#pBank').onchange = () => { pQueue = []; pOk = 0; pTot = 0; $('#pScore').textContent = '0 / 0'; pNext(); };
+$('#pBank').onchange = () => { pQueue = []; pOk = pTot = pNr = pBune = 0; $('#pScore').textContent = '0 / 0'; pNext(); };
 pNext();
+
+/* ================= TEORIE: CUPRINS ȘI VERIFICARE ================= */
+(function () {
+  const din = (id, re) => () => deLa(BANKS.find(b => b.id === id)).filter(x => !re || re.test(x.q));
+  // în ordinea cardurilor de teorie; null = card fără întrebări
+  const VERIF = [din('misc', /auxiliar|singure|perfectul compus|viitorul/i), din('sent'), din('misc', /desinen|sufix/i),
+    () => din('pred')().concat(din('role')()), din('subj'), null, din('grad'), din('compl'), din('combin')];
+  const carduri = [...document.querySelectorAll('#teorie > .card')];
+  const toc = document.createElement('div'); toc.className = 'card'; toc.id = 'cuprins';
+  toc.innerHTML = '<b>Cuprins</b><div class="row"></div>';
+  carduri.forEach((card, i) => {
+    const b = document.createElement('button'); b.className = 'btn sec'; b.textContent = card.querySelector('h2').textContent;
+    b.onclick = () => card.scrollIntoView({ behavior: 'smooth' });
+    toc.lastChild.append(b);
+    if (!VERIF[i]) return;
+    const zona = document.createElement('div'); zona.className = 'verif';
+    const start = document.createElement('button'); start.className = 'btn green'; start.textContent = '✅ Verifică-te (3 întrebări)';
+    const lista = document.createElement('div');
+    start.onclick = () => {
+      start.textContent = '↺ Alte 3 întrebări';
+      lista.replaceChildren(...pick(VERIF[i](), 3).map(x => {
+        const d = document.createElement('div'); d.style.marginTop = '14px';
+        d.append(...Exercitii.intrebare(caIntrebare(x), EX));
+        return d;
+      }));
+    };
+    zona.append(start, lista);
+    card.append(zona);
+  });
+  $('#teorie').prepend(toc);
+})();
 
 /* ================= TEST ================= */
 // XP, niveluri, insigne și zile la rând (shared/recompense.v1.js)
@@ -911,6 +980,7 @@ if (window.Robotel) (function () {
     ['acordul predicatului', 'teorie', 'Acordul predicatului', 'Verbul se acordă în persoană și număr cu subiectul; la subiect multiplu, pers. I are prioritate, apoi a II-a.'],
   ];
   const FAQ = [
+    [/^(ajuta\W*(ma)?|ajutor|help|nu inteleg( nimic)?|nu stiu)\W*$/, 'teorie', 'Cu ce te ajut? Scrie un singur cuvânt, de exemplu „conjunctiv”, „desinență” sau „subiect”. Poți și să exersezi un capitol în fila „✏️ Exersează”.'],
     [/teorie|invat|citesc/, 'teorie', 'Deschide fila „📖 Teorie” — acolo sunt toate noțiunile explicate, pe rând.'],
     [/exersez|antrenez|intreb(ari)?/, 'exersez', 'Mergi la fila „✏️ Exersează” — alegi un capitol și primești întrebări grilă, una câte una.'],
     [/test|nota|verific/, 'test', 'Fila „📝 Test” îți dă 28 de întrebări amestecate, cu notă la final.'],
@@ -937,14 +1007,14 @@ if (window.Robotel) (function () {
     cunostinte: () => {
       const TABS = { teorie: 'Teorie', afi: 'Conjugare „a fi”', desin: 'Desinențe și sufixe' }, out = [];
       const txt = (el, drop) => { const c = el.cloneNode(true); if (drop) c.querySelectorAll(drop).forEach(x => x.remove());
-        c.querySelectorAll('td,th,p,li,div,h3,br,tr').forEach(x => x.append(' ')); return c.textContent.replace(/\s+/g, ' ').trim(); };
+        c.querySelectorAll('.verif').forEach(x => x.remove()); c.querySelectorAll('td,th,p,li,div,h3,br,tr').forEach(x => x.append(' ')); return c.textContent.replace(/\s+/g, ' ').trim(); };
       for (const tab in TABS) document.querySelectorAll(`#${tab} .card`).forEach(card => {
         const h2 = card.querySelector('h2'); if (!h2) return;
         const t2 = txt(h2);
         out.push({ tab, kind: TABS[tab], term: t2, text: txt(card, 'h2'), el: card });
         card.querySelectorAll('h3').forEach(h3 => {
           let tx = '', n = h3.nextElementSibling;
-          while (n && !/^H[23]$/.test(n.tagName)) { tx += ' ' + txt(n); n = n.nextElementSibling; }
+          while (n && !/^H[23]$/.test(n.tagName) && !n.classList.contains('verif')) { tx += ' ' + txt(n); n = n.nextElementSibling; }
           out.push({ tab, kind: TABS[tab] + ' · ' + t2, term: txt(h3), text: tx.trim(), el: h3, sub: true });
         });
       });

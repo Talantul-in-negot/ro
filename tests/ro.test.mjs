@@ -199,3 +199,54 @@ test('testul: scorul pe capitole, cu cel mai slab primul, adună cât tot testul
   assert.equal(rand.reduce((s, r) => s + +r[1].split('/')[1].trim().split(' ')[0], 0), 28);
   assert.deepEqual(p.erori, []);
 });
+
+test('exersare: după o rundă de 10 apare rezultatul, apoi începe alta', () => {
+  const p = deschidePagina({});
+  const box = p.d.querySelector('#pBox');
+  const buton = re => [...box.querySelectorAll('button')].find(b => re.test(b.textContent));
+  for (let k = 0; k < 10; k++) {
+    assert.match(box.textContent, new RegExp(`Întrebarea ${k + 1} din 10`));
+    click(p, box.querySelector('.opt'));
+    click(p, buton(k < 9 ? /Următoarea/ : /Vezi rezultatul/));
+  }
+  assert.match(box.textContent, /Rundă gata: \d+ din 10/);
+  click(p, buton(/Rundă nouă/));
+  assert.match(box.textContent, /Întrebarea 1 din 10/);
+  assert.deepEqual(p.erori, []);
+});
+
+test('teorie: cuprins, iar „Verifică-te” pune 3 întrebări la capitol', () => {
+  const p = deschidePagina({});
+  assert.equal(p.d.querySelectorAll('#cuprins button').length, 9);
+  const zone = [...p.d.querySelectorAll('#teorie .verif')];
+  assert.equal(zone.length, 8);
+  for (const z of zone) {
+    click(p, z.querySelector('button'));
+    assert.equal(z.querySelectorAll('.q').length, 3, z.closest('.card').querySelector('h2').textContent);
+  }
+  assert.deepEqual(p.erori, []);
+});
+
+test('„a fi” și desinențe: un timp pe rând, iar prima încercare intră în statistici', () => {
+  const p = deschidePagina({});
+  const scris = () => JSON.parse(p.w.localStorage.getItem('stat:ro') || '{"n":0}');
+  click(p, p.d.querySelector('#afiHide'));
+  const vizibile = () => [...p.d.querySelectorAll('#afiTables .tense')].filter(t => !t.hidden).map(t => t.dataset.id);
+  assert.deepEqual(vizibile(), ['ip']);
+  const box = p.d.querySelector('.tense[data-id="ip"]');
+  box.querySelector('input').value = 'sunt';
+  click(p, box.querySelector('[data-check]'));
+  click(p, box.querySelector('[data-check]')); // a doua verificare nu se mai numără
+  assert.equal(scris().n, 1);
+  click(p, p.d.querySelector('#afiUrm'));
+  assert.deepEqual(vizibile(), ['ii']);
+
+  assert.equal(p.d.querySelector('#desSet').value, 'imp');
+  click(p, p.d.querySelector('#desCheck')); // nimic colorat: nu se numără
+  assert.equal(scris().n, 1);
+  click(p, p.d.querySelector('#desWords .cell'));
+  click(p, p.d.querySelector('#desCheck'));
+  assert.equal(scris().n, 2);
+  assert.match(scris().g[0].q, /Colorează desinența/);
+  assert.deepEqual(p.erori, []);
+});
