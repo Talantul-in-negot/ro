@@ -852,6 +852,17 @@ function peCapitole(r, box) {
   const t = document.createElement('table'); t.id = 'tCap';
   t.innerHTML = Object.entries(cap).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n)
     .map(([nume, c]) => `<tr><td>${nume}</td><td style="white-space:nowrap"><b>${c.ok} / ${c.n}</b> ${c.ok === c.n ? '✅' : '🔁'}</td></tr>`).join('');
+  [...t.rows].forEach(tr => {
+    if (!tr.textContent.includes('🔁')) return;
+    const b = document.createElement('button'); b.className = 'btn sec'; b.textContent = 'Exersează';
+    const nume = tr.cells[0].textContent;
+    b.onclick = () => {
+      document.querySelector('[data-tab="exersez"]').click();
+      $('#pBank').value = BANKS.find(x => x.name === nume).id;
+      $('#pBank').onchange();
+    };
+    tr.cells[0].append(document.createElement('br'), b);
+  });
   const h = document.createElement('h3'); h.textContent = 'Pe capitole';
   box.querySelector('h3').before(h, t); // înaintea corectării
 }

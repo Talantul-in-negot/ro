@@ -184,11 +184,18 @@ test('testul: scorul pe capitole, cu cel mai slab primul, adună cât tot testul
     click(p, optiune(p, box, prinse[k], prinse[k].sec !== slab));
     click(p, [...box.querySelectorAll('.row .btn')].at(-1));
   }
-  const rand = [...box.querySelectorAll('#tCap tr')].map(tr => [...tr.cells].map(c => c.textContent));
+  const rand = [...box.querySelectorAll('#tCap tr')].map(tr => [...tr.cells].map((c, i) => i ? c.textContent : c.firstChild.textContent));
   assert.equal(rand.length, 9);
   assert.equal(rand[0][0], slab);
   assert.match(rand[0][1], /^0 \/ \d+ 🔁$/);
   assert.ok(rand.slice(1).every(r => r[1].endsWith('✅')));
+  const butoane = box.querySelectorAll('#tCap button'); // doar la capitolul greșit
+  assert.equal(butoane.length, 1);
+  click(p, butoane[0]);
+  const sel = p.d.querySelector('#pBank');
+  assert.equal(sel.options[sel.selectedIndex].textContent, slab);
+  assert.equal(p.d.querySelector('#pScore').textContent, '0 / 0');
+  assert.ok(p.d.querySelector('#exersez').classList.contains('active'));
   assert.equal(rand.reduce((s, r) => s + +r[1].split('/')[1].trim().split(' ')[0], 0), 28);
   assert.deepEqual(p.erori, []);
 });
