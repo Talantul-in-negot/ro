@@ -296,3 +296,52 @@ test('conținut: în interiorul cuvintelor de colorat se scrie Â, nu Î', () =>
     for (const w of p.d.querySelectorAll('#desWords .cells')) assert.doesNotMatch(w.textContent.slice(0, -1), /.Î./, w.textContent);
   }
 });
+
+const INTREBARI = [
+  ['care sunt modurile verbului', /Modurile personale sunt indicativ/],
+  ['ce este adjectivul', /Adjectivul arată o însușire/],
+  ['gradele de comparație ale adjectivului', /pozitiv; comparativ/],
+  ['ce adjective nu au grade de comparație', /Unele adjective nu au grade/],
+  ['ce e aia rădăcina', /partea fixă/],
+  ['perfect simplu', /trecută și încheiată/],
+  ['cum se formează perfectul compus', /„a avea” \(am, ai, a/],
+  ['mai mult ca perfect', /înaintea altei acțiuni trecute/],
+  ['ce e imperfectul', /neterminată/],
+  ['cum se formează viitorul', /patru forme/],
+  ['ce timp este am mers', /Nu pot analiza eu verbul/],
+  ['ce timp este perfectul compus', /„a avea” \(am, ai, a/],
+  ['ce timpuri are indicativul', /mai-mult-ca-perfect și viitor/],
+  ['care e diferența dintre predicat verbal și nominal', /Predicatul verbal este un verb predicativ/],
+  ['diferența dintre auxiliar și copulativ', /Auxiliarul ajută/],
+  ['ce e complementul direct', /pe cine\?” sau „ce\?”/],
+  ['diferența dintre complement direct și indirect', /Complementul indirect răspunde/],
+  ['ce este circumstanțialul', /Circumstanțialul arată când/],
+  ['cum aflu subiectul', /Partea principală de propoziție care arată cine/],
+  ['ce e un verb copulativ', /Verb nepredicativ care leagă subiectul/],
+  ['ce e conjunctivul', /acțiune posibilă, realizabilă/],
+  ['ajută-mă', /Cu ce te ajut/],
+];
+
+test('robotul răspunde la întrebările firești ale unui copil', () => {
+  const p = deschidePagina({});
+  for (const [q, asteptat] of INTREBARI) {
+    p.w.Robotel.ask(q);
+    assert.match(p.d.querySelector('.helper-pop [data-rb="raspuns"]').textContent, asteptat, q);
+  }
+  assert.deepEqual(p.erori, []);
+});
+
+test('robotul: „Du-mă la răspuns” ajunge la un loc din lecție, nu la cuprins', async () => {
+  const p = deschidePagina({});
+  p.w.HTMLElement.prototype.scrollIntoView = () => {};
+  for (const [q] of INTREBARI) {
+    if (q.startsWith('ce timp este am') || q === 'ajută-mă') continue; // răspunsuri fără un loc anume în pagină
+    p.d.querySelectorAll('.flash-found').forEach(e => e.classList.remove('flash-found'));
+    p.w.Robotel.ask(q);
+    click(p, p.d.querySelector('.helper-pop [data-rb="raspuns"] button'));
+    await new Promise(r => setTimeout(r, 120));
+    const gasit = p.d.querySelector('.flash-found');
+    assert.ok(gasit, `${q}: nu găsește locul în pagină`);
+    assert.ok(!gasit.closest('#cuprins'), `${q}: a sărit la cuprins`);
+  }
+});
