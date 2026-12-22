@@ -250,3 +250,49 @@ test('„a fi” și desinențe: un timp pe rând, iar prima încercare intră �
   assert.match(scris().g[0].q, /Colorează desinența/);
   assert.deepEqual(p.erori, []);
 });
+
+test('exersare: nicio întrebare nu se repetă în aceeași rundă, la nicio bancă', () => {
+  const p = deschidePagina({});
+  const box = p.d.querySelector('#pBox'), sel = p.d.querySelector('#pBank');
+  for (const { id } of p.w.__t.BANKS) {
+    sel.value = id;
+    sel.dispatchEvent(new p.w.Event('change'));
+    for (let r = 0; r < 6; r++) {
+      const vazute = [];
+      while (box.querySelector('.q')) {
+        vazute.push(box.querySelector('.q').innerHTML); // cu marcaj: aceeași propoziție, alt cuvânt îngroșat
+        click(p, box.querySelector('.opt'));
+        click(p, [...box.querySelectorAll('.btn')].at(-1));
+      }
+      assert.ok(vazute.length >= 8, `${id}: ${vazute.length}`);
+      assert.equal(new Set(vazute).size, vazute.length, `${id}, runda ${r + 1}`);
+      click(p, box.querySelector('button')); // „Rundă nouă”
+    }
+  }
+  assert.deepEqual(p.erori, []);
+});
+
+test('punctele nu se pot lua din nou după „Ascunde formele” sau „Șterge tot”', () => {
+  const p = deschidePagina({});
+  const n = () => JSON.parse(p.w.localStorage.getItem('stat:ro') || '{"n":0}').n;
+  for (let k = 0; k < 3; k++) {
+    click(p, p.d.querySelector('#afiHide'));
+    const box = p.d.querySelector('.tense[data-id="mia"]');
+    box.querySelector('input').value = 'fii';
+    click(p, box.querySelector('[data-check]'));
+    click(p, p.d.querySelector('#desReset'));
+    click(p, p.d.querySelector('#desWords .cell'));
+    click(p, p.d.querySelector('#desCheck'));
+  }
+  assert.equal(n(), 2); // o formă de la „a fi” și un cuvânt colorat
+});
+
+test('conținut: în interiorul cuvintelor de colorat se scrie Â, nu Î', () => {
+  const p = deschidePagina({});
+  const set = p.d.querySelector('#desSet');
+  for (const o of [...set.options].map(x => x.value)) {
+    set.value = o;
+    set.dispatchEvent(new p.w.Event('change'));
+    for (const w of p.d.querySelectorAll('#desWords .cells')) assert.doesNotMatch(w.textContent.slice(0, -1), /.Î./, w.textContent);
+  }
+});

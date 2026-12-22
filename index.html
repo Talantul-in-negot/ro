@@ -319,7 +319,7 @@
     <p>După alcătuire, prepozițiile sunt:</p>
     <ul>
       <li><b>simple</b>: <i>cu, de, în, între, pe, la, lângă…</i></li>
-      <li><b>compuse</b>: <i>de lângă, de la, dinspre, înspre…</i></li>
+      <li><b>compuse</b> (formate din două prepoziții), scrise separat: <i>de lângă, de la…</i> sau împreună: <i>dinspre, înspre…</i></li>
     </ul>
     <p>Unele prepoziții sunt purtătoare de sens (<i>sub, lângă, spre</i>), iar altele pot fi lipsite de sens.</p>
     <div class="warn"><b>Obs.</b> Prepoziția <b>nu are funcție sintactică proprie</b> și se analizează împreună cu partea de vorbire înaintea căreia se află.</div>
@@ -376,7 +376,7 @@
     </table>
     <ul class="small">
       <li>Sufixul de <b>imperfect</b>: <span class="blue">-a-</span> sau <span class="blue">-ea-</span> (cânta, tăcea, citea).</li>
-      <li>Sufixul de <b>perfect simplu</b>: <span class="blue">-a-, -i-, -u-, -î-</span> (cântai, fugii, tăcui, coborâi).</li>
+      <li>Sufixul de <b>perfect simplu</b>: <span class="blue">-a-, -i-, -u-, -î-</span> (cântai, fugii, tăcui, coborâi). În interiorul cuvântului, -î- se scrie <b>â</b>.</li>
       <li>La <b>mai-mult-ca-perfect</b> sunt <b>două</b> sufixe: cel de perfect simplu (în manual: <span class="green">verde</span>) + <span class="blue">-se-</span> (în manual: albastru).</li>
       <li>La <b>prezent</b>: el cânt<span class="red">ă</span>, el merg<span class="red">e</span> → la conjunctiv se schimbă: să cânt<span class="red">e</span>, să meargă. Desinența arată persoana a III-a.</li>
     </ul>
@@ -470,7 +470,7 @@ const AFI = [
     f:[['eram'],['erai'],['era'],['eram'],['erați'],['erau']] },
   { id:'ips', mod:'indicativ', timp:'perfect simplu', how:'formă simplă (variante: fusei / fui)', p:P6,
     f:[['fusei','fui'],['fuseși','fuși'],['fuse','fu'],['furăm','fuserăm'],['furăți','fuserăți'],['fură','fuseră']] },
-  { id:'im', mod:'indicativ', timp:'mai-mult-ca-perfect', how:'fu + -se- + desinență', p:P6,
+  { id:'im', mod:'indicativ', timp:'mai-mult-ca-perfect', how:'fu + -se- + -se- + desinență', p:P6,
     f:[['fusesem'],['fuseseși'],['fusese'],['fuseserăm'],['fuseserăți'],['fuseseră']] },
   { id:'ipc', mod:'indicativ', timp:'perfect compus', how:'aux. „a avea” + participiul „fost”', p:P6,
     f:[['am fost'],['ai fost'],['a fost'],['am fost'],['ați fost'],['au fost']] },
@@ -500,6 +500,8 @@ const AFI = [
 const label = t => t.timp ? `${t.mod} – ${t.timp}` : t.mod;
 // și exercițiile proprii paginii intră în puncte și statistici, prin evenimentul playerului comun
 const anunta = (q, sec, ok, sol, dat) => document.dispatchEvent(new CustomEvent('exercitii:raspuns', { detail: { q: { q, sec }, ok, mod: 'exersare', sol, dat } }));
+const numarate = new Set(); // exercițiile deja punctate de la deschiderea paginii; nu se uită la „Ascunde” sau „Șterge tot”
+const primaData = k => !numarate.has(k) && !!numarate.add(k);
 let afiAles = 'ip'; // timpul lucrat acum în modul exercițiu („toate” = toate deodată)
 function arataTimp() {
   document.querySelectorAll('#afiTables .tense').forEach(d => d.hidden = afiAles !== 'toate' && d.dataset.id !== afiAles);
@@ -540,13 +542,13 @@ $('#afiTables').addEventListener('click', e => {
   let ok = 0, diac = false;
   box.querySelectorAll('input').forEach(inp => {
     const i = +inp.dataset.i, accepted = t.f[i];
-    if (e.target.dataset.reveal) { inp.value = accepted[0]; inp.className = ''; inp.dataset.logat = 1; return; }
+    if (e.target.dataset.reveal) { inp.value = accepted[0]; inp.className = ''; numarate.add(id + i); return; }
     const v = norm(inp.value);
     if (accepted.some(a => norm(a) === v)) { inp.className = 'ok'; ok++; }
     else if (v && accepted.some(a => strip(a) === strip(v))) { inp.className = 'ok'; ok++; diac = true; }
     else inp.className = 'bad';
     // se numără prima încercare a fiecărei forme completate
-    if (v && !inp.dataset.logat) { inp.dataset.logat = 1; anunta(`Conjugă „a fi”: ${label(t)}, ${t.p[i]}`, 'Formele verbului „a fi”', inp.className === 'ok', accepted.join(' / '), inp.value); }
+    if (v && primaData(id + i)) { anunta(`Conjugă „a fi”: ${label(t)}, ${t.p[i]}`, 'Formele verbului „a fi”', inp.className === 'ok', accepted.join(' / '), inp.value); }
   });
   if (e.target.dataset.check) msg.textContent = `${ok} / ${t.f.length} corecte` + (diac ? ' · atenție la diacritice (ă, â, î, ș, ț)!' : '');
   else msg.textContent = '';
@@ -562,8 +564,8 @@ const DES = {
             'FUG,I:g,SE:b,RĂM:r', 'GĂS,I:g,SE:b,ȘI:r', 'LU,A:g,SE:b,RĂȚI:r', 'PLÂNS,E:g,SE:b,Ø:r'] },
   imp: { instr: 'Colorează cu roșu desinența și cu albastru sufixul de imperfect (-a- / -ea-).', green: false,
     words: ['CÂNT,A:b,M:r', 'LUCR,A:b,U:r', 'TĂC,EA:b,I:r', 'CIT,EA:b,ȚI:r', 'ALERG,A:b,Ø:r', 'VORB,EA:b,Ø:r', 'ASCULT,A:b,M:r', 'RÂD,EA:b,U:r'] },
-  ps: { instr: 'Colorează cu roșu desinența și cu albastru sufixul de perfect simplu (-a-, -i-, -u-, -î-).', green: false,
-    words: ['CÂNT,A:b,I:r', 'FUG,I:b,ȘI:r', 'LU,A:b,RĂM:r', 'TĂC,U:b,RĂ:r', 'COBOR,Î:b,RĂȚI:r', 'CIT,I:b,I:r', 'ALERG,A:b,RĂ:r', 'VORB,I:b,RĂM:r'] },
+  ps: { instr: 'Colorează cu roșu desinența și cu albastru sufixul de perfect simplu (-a-, -i-, -u-, -î-; în interiorul cuvântului, -î- se scrie â).', green: false,
+    words: ['CÂNT,A:b,I:r', 'FUG,I:b,ȘI:r', 'LU,A:b,RĂM:r', 'TĂC,U:b,RĂ:r', 'COBOR,Â:b,RĂȚI:r', 'CIT,I:b,I:r', 'ALERG,A:b,RĂ:r', 'VORB,I:b,RĂM:r'] },
 };
 let brush = 'r';
 document.querySelectorAll('#brushes button').forEach(b => b.onclick = () => {
@@ -608,8 +610,7 @@ $('#desCheck').onclick = () => {
     v.className = 'verdict ' + (ok ? 'ok' : 'bad');
     if (ok) good++;
     const celule = [...w.querySelectorAll('.cell')];
-    if (!w.dataset.logat && celule.some(c => c.dataset.c)) {
-      w.dataset.logat = 1;
+    if (celule.some(c => c.dataset.c) && primaData($('#desSet').value + w.dataset.w)) {
       const NUME = { r: 'desinență', b: 'sufix', g: 'sufix de perfect simplu' };
       const sol = DES[$('#desSet').value].words[+w.dataset.w].split(',').map(x => { const [txt, c] = x.split(':'); return c ? `${txt} (${NUME[c]})` : txt; }).join(' + ');
       anunta(`Colorează desinența și sufixele în „${celule.slice(0, -1).map(c => c.textContent).join('')}” (${$('#desSet').value})`, 'Desinențe și sufixe (colorat)', ok, sol, '');
@@ -618,7 +619,7 @@ $('#desCheck').onclick = () => {
   $('#desVerdict').textContent = `${good} / ${words.length} cuvinte corecte`;
 };
 $('#desSolve').onclick = () => {
-  document.querySelectorAll('#desWords .word').forEach(w => w.dataset.logat = 1); // rezolvarea văzută nu aduce puncte
+  document.querySelectorAll('#desWords .word').forEach(w => numarate.add($('#desSet').value + w.dataset.w)); // rezolvarea văzută nu aduce puncte
   document.querySelectorAll('#desWords .cell').forEach(c => {
     c.dataset.c = c.dataset.exp;
     c.className = 'cell' + (c.textContent === 'Ø' ? ' zero' : '') + (c.dataset.exp ? ' c-' + c.dataset.exp : '');
@@ -665,7 +666,7 @@ const SENT = [
   ['Copiii **cântară** frumos.', 'indicativ – perfect simplu', 'cânt + a + ră'],
   ['**Fii** atent la oră!', 'imperativ – afirmativ', 'imperativul verbului „a fi”, pers. a II-a sg.'],
   ['**Nu fiți** triști!', 'imperativ – negativ', 'nu + forma de plural'],
-  ['Ea **fusese** acasă.', 'indicativ – mai-mult-ca-perfect', 'fu + se + Ø'],
+  ['Ea **fusese** acasă.', 'indicativ – mai-mult-ca-perfect', 'fu + se + se + Ø'],
   ['Îmi place **a citi** povești.', 'infinitiv', 'marca „a”'],
   ['Am o carte **citită** de toată clasa.', 'participiu', 'forma de participiu a verbului „a citi”'],
   ['Noi **vom merge** la mare.', 'indicativ – viitor standard', 'vom + infinitiv'],
@@ -756,7 +757,7 @@ const B_MISC = () => [
   mcq('Ea și sora ei ____ la mare.', 'merg', ['mergem', 'mergeți', 'merg', 'merge'], 'Subiect multiplu de pers. a III-a → pers. a III-a plural.'),
   mcq('Ce arată <b>desinența</b> unui verb?', 'persoana și numărul', ['persoana și numărul', 'modul și timpul', 'genul', 'cazul'], 'Desinențele indică persoana și numărul.'),
   mcq('Ce arată <b>sufixul de mod/timp</b>?', 'modul și timpul', ['persoana și numărul', 'modul și timpul', 'genul și numărul', 'rădăcina'], 'Ex.: -a- la imperfect, -se- la mai-mult-ca-perfect.'),
-  mcq('În „cânt<b>ase</b>răm”, ce este „<b>se</b>”?', 'sufixul de mai-mult-ca-perfect', ['sufixul de mai-mult-ca-perfect', 'desinența', 'rădăcina', 'sufixul de imperfect'], 'cânt + a (sufix de perfect simplu) + se (sufix de mmcp) + răm (desinență)'),
+  mcq('În „cânta<b>se</b>răm”, ce este „<b>se</b>”?', 'sufixul de mai-mult-ca-perfect', ['sufixul de mai-mult-ca-perfect', 'desinența', 'rădăcina', 'sufixul de imperfect'], 'cânt + a (sufix de perfect simplu) + se (sufix de mmcp) + răm (desinență)'),
   mcq('Care este desinența în „cântaserăm”?', '-răm', ['-răm', '-se-', '-a-', '-m'], 'Desinența arată persoana I plural.'),
   mcq('Ce desinență are „el desenase”?', 'desinență zero (Ø)', ['desinență zero (Ø)', '-e', '-se', '-ase'], 'desen + a + se + Ø'),
   mcq('Care este sufixul de imperfect din „citeați”?', '-ea-', ['-ea-', '-ți', '-a-', '-se-'], 'cit + ea (sufix de imperfect) + ți (desinență)'),
@@ -818,8 +819,8 @@ const B_COMPL = () => COMPL_SENT.map(([q, a, e]) => mcq('Ce parte de propoziție
 // 9. prepoziția și posibilitățile combinatorii ale verbului
 const B_COMBIN = () => [
   mcq('Ce parte de vorbire leagă un atribut, un complement sau un circumstanțial de cuvântul determinat?', 'prepoziția', ['prepoziția', 'conjuncția', 'adverbul', 'pronumele'], 'Prepoziția este neflexibilă.'),
-  mcq('Ce fel de prepoziții sunt „cu, de, în, între, pe, la, lângă”?', 'simple', ['simple', 'compuse', 'personale', 'relative'], 'Prepoziții alcătuite dintr-un singur cuvânt.'),
-  mcq('Ce fel de prepoziții sunt „de lângă, de la, dinspre, înspre”?', 'compuse', ['simple', 'compuse', 'personale', 'relative'], 'Prepoziții alcătuite din mai multe cuvinte.'),
+  mcq('Ce fel de prepoziții sunt „cu, de, în, între, pe, la, lângă”?', 'simple', ['simple', 'compuse', 'personale', 'relative'], 'Fiecare este o singură prepoziție, nu e formată din altele.'),
+  mcq('Ce fel de prepoziții sunt „de lângă, de la, dinspre, înspre”?', 'compuse', ['simple', 'compuse', 'personale', 'relative'], 'Sunt formate din două prepoziții, scrise separat (de + la) sau împreună (în + spre = înspre).'),
   mcq('Ce funcție sintactică proprie are prepoziția?', 'nu are funcție sintactică proprie', ['nu are funcție sintactică proprie', 'este întotdeauna complement', 'este întotdeauna atribut', 'este întotdeauna subiect'], 'Se analizează împreună cu partea de vorbire înaintea căreia se află.'),
   mcq('Prin ce se poate exprima, de obicei, <b>complementul</b>?', 'substantiv sau pronume', ['substantiv sau pronume', 'doar verb', 'doar adjectiv', 'doar interjecție'], 'Complementul se exprimă de regulă prin substantiv sau prin pronume.'),
   mcq('Prin ce se poate exprima, pe lângă substantiv și pronume, <b>circumstanțialul</b>?', 'adverb', ['adverb', 'doar verb', 'doar adjectiv', 'doar interjecție'], 'Ex.: El fuge <b>iute</b>. → circumstanțial de mod, exprimat prin adverb.'),
@@ -860,7 +861,11 @@ function pNext() {
     return;
   }
   // se scoate de la coadă: întrebările grele, puse la început, ies ultimele
-  if (!pQueue.length) pQueue = shuffle(deLa(banca)).sort((a, b) => GREU.test(b.q) - GREU.test(a.q));
+  // la început de rundă, dacă nu ajung, se completează cu restul băncii: întâi cele rămase, fără repetări în rundă
+  if (!pNr && pQueue.length < marime) {
+    const ramase = new Set(pQueue.map(x => x.q));
+    pQueue = shuffle(deLa(banca).filter(x => !ramase.has(x.q))).sort((a, b) => GREU.test(b.q) - GREU.test(a.q)).concat(pQueue);
+  }
   pNr++;
   const go = document.createElement('button');
   go.className = 'btn'; go.textContent = pNr >= marime ? 'Vezi rezultatul ➜' : 'Următoarea ➜'; go.style.display = 'none'; go.onclick = pNext;
