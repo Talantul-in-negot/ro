@@ -437,9 +437,9 @@
 
 </main>
 
-<script src="https://talantul-in-negot.github.io/shared/robotel.v2.js?v=20"></script>
-<script src="https://talantul-in-negot.github.io/shared/exercitii.v1.js?v=6"></script>
-<script src="https://talantul-in-negot.github.io/shared/statistici.v1.js?v=12"></script>
+<script src="https://talantul-in-negot.github.io/shared/robotel.v2.js?v=21"></script>
+<script src="https://talantul-in-negot.github.io/shared/exercitii.v1.js?v=7"></script>
+<script src="https://talantul-in-negot.github.io/shared/statistici.v1.js?v=13"></script>
 <script src="https://talantul-in-negot.github.io/shared/recompense.v1.js?v=3"></script>
 <script>
 /* ================= utilitare ================= */
@@ -1019,6 +1019,10 @@ if (window.Robotel) (function () {
   Statistici.start({ app: 'ro', eticheta: 'Verbul', sectiune: q => q.sec });
   Robotel.init({
     glosar: G, faq: FAQ,
+    // „Ce fac acum?” trimite la capitolul slab; explicațiile din exerciții pot avea formatare
+    desen: EX.rich, pot: 'îți explic o noțiune din notițe și te duc la locul ei',
+    exerseaza: nume => { const b = BANKS.find(x => x.name === nume); return b ? () => { document.querySelector('#nav [data-tab="exersez"]').click(); $('#pBank').value = b.id; $('#pBank').onchange(); window.scrollTo(0, 0); } : null; },
+    pasi: () => [{ rang: 4, text: 'Fă câteva întrebări amestecate, ca să vezi ce știi deja.', buton: '✏️ Exersează', mergi: () => document.querySelector('#nav [data-tab="exersez"]').click() }],
     sinonime: [['subiect omis', 'subiect neexprimat', 'subiect inclus'], ['verb de legatura', 'verb copulativ'], ['terminatie', 'desinenta']],
     // sugestiile se schimbă după fila deschisă
     sugestii: () => {

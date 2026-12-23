@@ -319,7 +319,7 @@ const INTREBARI = [
   ['cum aflu subiectul', /Partea principală de propoziție care arată cine/],
   ['ce e un verb copulativ', /Verb nepredicativ care leagă subiectul/],
   ['ce e conjunctivul', /acțiune posibilă, realizabilă/],
-  ['ajută-mă', /Cu ce te ajut/],
+  ['ajută-mă', /Te ajut să faci pasul următor/],
 ];
 
 test('robotul răspunde la întrebările firești ale unui copil', () => {
