@@ -437,9 +437,10 @@
 
 </main>
 
-<script src="https://talantul-in-negot.github.io/shared/robotel.v2.js?v=22"></script>
-<script src="https://talantul-in-negot.github.io/shared/exercitii.v1.js?v=7"></script>
-<script src="https://talantul-in-negot.github.io/shared/statistici.v1.js?v=13"></script>
+<script src="https://talantul-in-negot.github.io/shared/antrenor.v1.js?v=1"></script>
+<script src="https://talantul-in-negot.github.io/shared/robotel.v2.js?v=24"></script>
+<script src="https://talantul-in-negot.github.io/shared/exercitii.v1.js?v=9"></script>
+<script src="https://talantul-in-negot.github.io/shared/statistici.v1.js?v=15"></script>
 <script src="https://talantul-in-negot.github.io/shared/recompense.v1.js?v=3"></script>
 <script>
 /* ================= utilitare ================= */
@@ -1025,6 +1026,7 @@ if (window.Robotel) (function () {
     exerseaza: nume => { const b = BANKS.find(x => x.name === nume); return b ? () => laSet(b) : null; },
     // „dă-mi un exercițiu” / „dă-mi un exemplu” despre ultima noțiune: motorul alege setul potrivit
     exersari: () => BANKS.filter(b => b.id !== 'all').map(b => ({ nume: b.name.replace(/^\d+\. |^Cap\. \w+ · /, ''), intrebari: () => deLa(b).map(caIntrebare), mergi: () => laSet(b) })),
+    exercitii: () => EX, // „Întreabă-mă tu” și planul de test (shared/antrenor.v1.js) desenează întrebările ca aplicația
     pasi: () => [{ rang: 4, text: 'Fă câteva întrebări amestecate, ca să vezi ce știi deja.', buton: '✏️ Exersează', mergi: () => document.querySelector('#nav [data-tab="exersez"]').click() }],
     sinonime: [['subiect omis', 'subiect neexprimat', 'subiect inclus'], ['verb de legatura', 'verb copulativ'], ['terminatie', 'desinenta']],
     // sugestiile se schimbă după fila deschisă
