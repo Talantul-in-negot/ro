@@ -438,11 +438,11 @@
 </main>
 
 <script src="https://talantul-in-negot.github.io/shared/antrenor.v1.js?v=4"></script>
-<script src="https://talantul-in-negot.github.io/shared/robotel.v2.js?v=27"></script>
-<script src="https://talantul-in-negot.github.io/shared/exercitii.v1.js?v=11"></script>
-<script src="https://talantul-in-negot.github.io/shared/statistici.v1.js?v=17"></script>
+<script src="https://talantul-in-negot.github.io/shared/robotel.v2.js?v=28"></script>
+<script src="https://talantul-in-negot.github.io/shared/exercitii.v1.js?v=12"></script>
+<script src="https://talantul-in-negot.github.io/shared/statistici.v1.js?v=18"></script>
 <script src="https://talantul-in-negot.github.io/shared/offline.v1.js?v=1" defer></script>
-<script src="https://talantul-in-negot.github.io/shared/recompense.v1.js?v=3"></script>
+<script src="https://talantul-in-negot.github.io/shared/recompense.v1.js?v=5"></script>
 <script>
 /* ================= utilitare ================= */
 const $ = s => document.querySelector(s);
@@ -845,7 +845,7 @@ const BANKS = [
 
 /* ================= EXERSEZ ================= */
 $('#pBank').innerHTML = BANKS.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
-let pQueue = [], pOk = 0, pTot = 0, pNr = 0, pBune = 0; // pNr, pBune: runda curentă
+let pQueue = [], pOk = 0, pTot = 0, pNr = 0, pBune = 0, pGresite = []; // pNr, pBune, pGresite: runda curentă
 const RUNDA = 10, GREU = /<b>(Tacă|Fie|Mânca-l-ar|Venire-ai)<\/b>/; // formele rare vin la urmă
 // întrebările din bănci au răspunsul ca text și pot conține HTML; playerul vrea indexul variantei
 // întrebările poartă secțiunea (banca din care vin) pentru statistici
@@ -858,8 +858,14 @@ function pNext() {
   if (pNr >= marime) {
     const h = document.createElement('h3'); h.textContent = `Rundă gata: ${pBune} din ${marime} ${pBune === marime ? '🌟' : '💪'}`;
     const iar = document.createElement('button'); iar.className = 'btn'; iar.textContent = 'Rundă nouă ➜';
-    iar.onclick = () => { pNr = pBune = 0; pNext(); };
-    $('#pBox').replaceChildren(h, iar);
+    iar.onclick = () => { pNr = pBune = 0; pGresite = []; pNext(); };
+    const row = document.createElement('div'); row.className = 'row';
+    if (pGresite.length) {
+      const reia = document.createElement('button'); reia.className = 'btn green'; reia.textContent = `🔁 Mai încearcă greșelile (${pGresite.length})`;
+      reia.onclick = () => { $('#pBox').replaceChildren(); Exercitii.ruleaza($('#pBox'), pGresite, Object.assign({ dinNou: iar.onclick }, EX)); };
+      row.append(reia);
+    }
+    row.append(iar); $('#pBox').replaceChildren(h, row);
     return;
   }
   // se scoate de la coadă: întrebările grele, puse la început, ies ultimele
@@ -871,15 +877,16 @@ function pNext() {
   pNr++;
   const go = document.createElement('button');
   go.className = 'btn'; go.textContent = pNr >= marime ? 'Vezi rezultatul ➜' : 'Următoarea ➜'; go.style.display = 'none'; go.onclick = pNext;
-  const noduri = Exercitii.intrebare(caIntrebare(pQueue.pop()), Object.assign({ dupaFb: () => { go.style.display = ''; } }, EX), ok => {
-    pTot++; if (ok) { pOk++; pBune++; }
+  const q = caIntrebare(pQueue.pop());
+  const noduri = Exercitii.intrebare(q, Object.assign({ dupaFb: () => { go.style.display = ''; } }, EX), ok => {
+    pTot++; if (ok) { pOk++; pBune++; } else pGresite.push(q);
     $('#pScore').textContent = `${pOk} / ${pTot}`;
   });
   const nr = document.createElement('div'); nr.className = 'small'; nr.textContent = `Întrebarea ${pNr} din ${marime}`;
   const row = document.createElement('div'); row.className = 'row'; row.append(go);
   $('#pBox').replaceChildren(nr, ...noduri, row);
 }
-$('#pBank').onchange = () => { pQueue = []; pOk = pTot = pNr = pBune = 0; $('#pScore').textContent = '0 / 0'; pNext(); };
+$('#pBank').onchange = () => { pQueue = []; pOk = pTot = pNr = pBune = 0; pGresite = []; $('#pScore').textContent = '0 / 0'; pNext(); };
 pNext();
 
 /* ================= TEORIE: CUPRINS ȘI VERIFICARE ================= */
@@ -942,13 +949,23 @@ function peCapitole(r, box) {
   const h = document.createElement('h3'); h.textContent = 'Pe capitole';
   box.querySelector('h3').before(h, t); // înaintea corectării
 }
+const TEST_INCEPUT = 'ro:test'; // testul neterminat rămâne cât fila, și după reîncărcare
+function test(qs, continua) {
+  $('#tStart').style.display = 'none';
+  const box = $('#tBox'); box.style.display = ''; box.replaceChildren();
+  Exercitii.ruleaza(box, qs, Object.assign({ mod: 'test', pastreaza: TEST_INCEPUT, continua, dinNou: () => $('#tGo').onclick(), laFinal: peCapitole }, EX));
+  window.scrollTo(0, 0);
+}
+const inceput = window.Exercitii && Exercitii.inceput(TEST_INCEPUT);
+if (inceput) {
+  const b = document.createElement('button'); b.className = $('#tGo').className; b.id = 'tCont'; b.textContent = `▶ Continuă testul (întrebarea ${inceput.i + 1} din ${inceput.items.length})`;
+  b.onclick = () => test(inceput.items, inceput);
+  $('#tGo').textContent = '↺ Începe alt test'; $('#tGo').before(b, ' ');
+}
 $('#tGo').onclick = () => {
   const per = { sent: 6, afi: 4, role: 3, pred: 2, subj: 2, misc: 3, grad: 3, compl: 3, combin: 2 };
   const qs = shuffle(Object.entries(per).flatMap(([id, n]) => pick(deLa(BANKS.find(b => b.id === id)), n))).map(caIntrebare);
-  $('#tStart').style.display = 'none';
-  const box = $('#tBox'); box.style.display = ''; box.replaceChildren();
-  Exercitii.ruleaza(box, qs, Object.assign({ mod: 'test', dinNou: () => $('#tGo').onclick(), laFinal: peCapitole }, EX));
-  window.scrollTo(0, 0);
+  test(qs);
 };
 
 /* ================= ROBOTELUL (asistent comun, din shared/robotel.v2.js) ================= */
@@ -1028,6 +1045,15 @@ if (window.Robotel) (function () {
     // „dă-mi un exercițiu” / „dă-mi un exemplu” despre ultima noțiune: motorul alege setul potrivit
     exersari: () => BANKS.filter(b => b.id !== 'all').map(b => ({ nume: b.name.replace(/^\d+\. |^Cap\. \w+ · /, ''), intrebari: () => deLa(b).map(caIntrebare), mergi: () => laSet(b) })),
     limba: q => !/^ce (mod|timp)\b/.test(strip(q)), // „cum se scrie …”, „ce parte de vorbire e …”: spune că nu poate analiza și arată regulile; „ce mod e …” are răspunsul lui, mai jos
+    // la o greșeală apare singură definiția categoriei corecte („superlativ relativ”), din glosar
+    dupaGresit: q => {
+      const rasp = strip(new DOMParser().parseFromString((q.options || [])[q.answer] || '', 'text/html').body.textContent).split(/[^a-zăâîșț]+/).filter(Boolean); if (!rasp.length || rasp.length > 7 || /,/.test(q.options[q.answer])) return null; // o enumerare nu are o singură regulă
+      if (rasp.includes('fara')) { const g = rasp.includes('grad') && G.find(g => g[0] === 'nu au grade'); return g ? { titlu: 'Fără grade de comparație', text: g[3] } : null; }
+      const gasite = G.filter(g => g[3] && !['mod', 'moduri', 'a fi', 'verb', 'subiect'].includes(g[0])).map(g => ({ g, c: strip(g[0]).split(/[^a-zăâîșț]+/).filter(Boolean) })).filter(x => x.c.every(c => rasp.includes(c)))
+        .map(x => ({ g: x.g, n: x.c.length, loc: Math.min(...x.c.map(c => rasp.indexOf(c))) })), timp = rasp.includes('indicativ') ? -1 : 1; // „indicativ – imperfect”: timpul; altfel modul
+      const x = gasite.sort((a, b) => b.n - a.n || timp * (a.loc - b.loc))[0]; if (!x) return null;
+      return { titlu: x.g[0][0].toUpperCase() + x.g[0].slice(1), text: x.g[3] };
+    },
     evaluare: 'romana', // planul și simulările pentru Evaluarea Națională
     exercitii: () => EX, // „Întreabă-mă tu” și planul de test (shared/antrenor.v1.js) desenează întrebările ca aplicația
     pasi: () => [{ rang: 4, text: 'Fă câteva întrebări amestecate, ca să vezi ce știi deja.', buton: '✏️ Exersează', mergi: () => document.querySelector('#nav [data-tab="exersez"]').click() }],

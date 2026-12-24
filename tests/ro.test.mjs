@@ -266,7 +266,7 @@ test('exersare: nicio întrebare nu se repetă în aceeași rundă, la nicio ban
       }
       assert.ok(vazute.length >= 8, `${id}: ${vazute.length}`);
       assert.equal(new Set(vazute).size, vazute.length, `${id}, runda ${r + 1}`);
-      click(p, box.querySelector('button')); // „Rundă nouă”
+      click(p, [...box.querySelectorAll('button')].at(-1)); // „Rundă nouă”, după „Mai încearcă greșelile”
     }
   }
   assert.deepEqual(p.erori, []);
@@ -344,4 +344,25 @@ test('robotul: „Du-mă la răspuns” ajunge la un loc din lecție, nu la cupr
     assert.ok(gasit, `${q}: nu găsește locul în pagină`);
     assert.ok(!gasit.closest('#cuprins'), `${q}: a sărit la cuprins`);
   }
+});
+
+test('la sfârșitul rundei greșelile se pot relua, iar sub răspunsul greșit apare regula din glosar', async () => {
+  const p = deschidePagina({}), prinse = prinde(p), box = p.d.querySelector('#pBox'), sel = p.d.querySelector('#pBank');
+  sel.value = 'grad'; sel.dispatchEvent(new p.w.Event('change'));
+  while (box.querySelector('.q')) {
+    click(p, optiune(p, box, prinse.at(-1), false)); await new Promise(r => setTimeout(r, 0));
+    assert.match(box.querySelector('.fb.bad .rb-regula').textContent, /📖 Regula: (Pozitiv|Comparativ|Superlativ|Fără)/);
+    click(p, [...box.querySelectorAll('.row .btn')].at(-1));
+  }
+  const reia = [...box.querySelectorAll('button')].find(b => /Mai încearcă greșelile \(10\)/.test(b.textContent)); assert.ok(reia); click(p, reia);
+  assert.ok(box.querySelector('.q')); assert.match(box.textContent, /Întrebarea 1 din 10/); assert.deepEqual(p.erori, []);
+});
+
+test('testul neterminat se continuă după reîncărcare', () => {
+  const p = deschidePagina({}); assert.equal(p.d.querySelector('#tCont'), null); click(p, p.d.querySelector('#tGo'));
+  const box = p.d.querySelector('#tBox'); for (let k = 0; k < 3; k++) { click(p, box.querySelector('.opt')); click(p, [...box.querySelectorAll('.row .btn')].at(-1)); }
+  const text = box.querySelector('.q').textContent, salvat = p.w.sessionStorage.getItem('ro:test');
+  const r = deschide(HTML, { ganci: [['<body>', `<script>sessionStorage.setItem('ro:test', ${JSON.stringify(salvat).replace(/<\//g, '<\\/')})</script>`]] }); after(() => r.w.close());
+  const b = r.d.querySelector('#tCont'); assert.match(b.textContent, /întrebarea 4 din 28/); click(r, b);
+  assert.equal(r.d.querySelector('#tBox .q').textContent, text); assert.deepEqual(r.erori, []);
 });
