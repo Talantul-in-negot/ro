@@ -339,6 +339,19 @@
       <i>Dimineața</i> – circumstanțial de timp (când oferă?) · <i>Maria</i> – subiect · <i>oferă</i> – predicat verbal · <i>colegei</i> – complement indirect (cui oferă?) · <i>o carte</i> – complement direct (ce oferă?) · <i>în clasă</i> – circumstanțial de loc (unde oferă?)</p>
   </div>
 </section>
+<script>
+/* cuprinsul se face aici, nu în scriptul de la sfârșit: ar apărea târziu și ar împinge lecția în jos */
+(function () {
+  const teorie = document.getElementById('teorie'), toc = document.createElement('div'); toc.className = 'card'; toc.id = 'cuprins';
+  toc.innerHTML = '<b>Cuprins</b><div class="row"></div>';
+  teorie.querySelectorAll(':scope > .card').forEach(card => {
+    const b = document.createElement('button'); b.className = 'btn sec'; b.textContent = card.querySelector('h2').textContent;
+    b.onclick = () => card.scrollIntoView({ behavior: 'smooth' });
+    toc.lastChild.append(b);
+  });
+  teorie.prepend(toc);
+})();
+</script>
 
 <!-- ============ A FI ============ -->
 <section id="afi">
@@ -438,7 +451,7 @@
 </main>
 
 <script src="https://talantul-in-negot.github.io/shared/antrenor.v1.js?v=4"></script>
-<script src="https://talantul-in-negot.github.io/shared/robotel.v2.js?v=31"></script>
+<script src="https://talantul-in-negot.github.io/shared/robotel.v2.js?v=32"></script>
 <script src="https://talantul-in-negot.github.io/shared/exercitii.v1.js?v=12"></script>
 <script src="https://talantul-in-negot.github.io/shared/statistici.v1.js?v=20"></script>
 <script src="https://talantul-in-negot.github.io/shared/offline.v1.js?v=1" defer></script>
@@ -889,19 +902,14 @@ function pNext() {
 $('#pBank').onchange = () => { pQueue = []; pOk = pTot = pNr = pBune = 0; pGresite = []; $('#pScore').textContent = '0 / 0'; pNext(); };
 pNext();
 
-/* ================= TEORIE: CUPRINS ȘI VERIFICARE ================= */
+/* ================= TEORIE: VERIFICARE (cuprinsul se face lângă teorie) ================= */
 (function () {
   const din = (id, re) => () => deLa(BANKS.find(b => b.id === id)).filter(x => !re || re.test(x.q));
   // în ordinea cardurilor de teorie; null = card fără întrebări
   const VERIF = [din('misc', /auxiliar|singure|perfectul compus|viitorul/i), din('sent'), din('misc', /desinen|sufix/i),
     () => din('pred')().concat(din('role')()), din('subj'), null, din('grad'), din('compl'), din('combin')];
-  const carduri = [...document.querySelectorAll('#teorie > .card')];
-  const toc = document.createElement('div'); toc.className = 'card'; toc.id = 'cuprins';
-  toc.innerHTML = '<b>Cuprins</b><div class="row"></div>';
+  const carduri = [...document.querySelectorAll('#teorie > .card:not(#cuprins)')];
   carduri.forEach((card, i) => {
-    const b = document.createElement('button'); b.className = 'btn sec'; b.textContent = card.querySelector('h2').textContent;
-    b.onclick = () => card.scrollIntoView({ behavior: 'smooth' });
-    toc.lastChild.append(b);
     if (!VERIF[i]) return;
     const zona = document.createElement('div'); zona.className = 'verif';
     const start = document.createElement('button'); start.className = 'btn green'; start.textContent = '✅ Verifică-te (3 întrebări)';
@@ -917,7 +925,6 @@ pNext();
     zona.append(start, lista);
     card.append(zona);
   });
-  $('#teorie').prepend(toc);
 })();
 
 /* ================= TEST ================= */
